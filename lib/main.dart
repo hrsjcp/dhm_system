@@ -95,7 +95,7 @@ class _MyHomePageState extends State<MyHomePage> {
               onTap: () => navigateTo(context, ConfigurePage()),
             ),
             ListTile(
-              leading: Icon(Icons.directions_run),
+              leading: Icon(Icons.local_activity),
               title: Text("Activity"),
               onTap: () => navigateTo(context, ActivityPage()),
             ),
