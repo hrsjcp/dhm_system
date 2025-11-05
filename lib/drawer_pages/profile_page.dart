@@ -28,16 +28,16 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('John Doe', style: Theme.of(context).textTheme.titleLarge),
+                    Text('HRSJP Developer', style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 4),
                     Text(
-                      'Product Manager',
+                      'Full Stack Developer',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey),
                     ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        ElevatedButton.icon(
+                        OutlinedButton.icon(
                           onPressed: () {
                             print("Edit Clicked");
                           },
@@ -59,20 +59,25 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 13),
+          // Text('Aboutrox(height: 8),
+          const Text(
+            'This is a short bio or additional information about the user. You can display any profile details here.',
+          ),
+          const SizedBox(height: 13),
           Card(
             child: Column(
               children: const [
                 ListTile(
                   leading: Icon(Icons.email),
                   title: Text('Email'),
-                  subtitle: Text('john.doe@example.com'),
+                  subtitle: Text('hrsjp.developer@example.com'),
                 ),
                 Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.phone),
                   title: Text('Phone'),
-                  subtitle: Text('+1 555 123 4567'),
+                  subtitle: Text('+91 999 999 9999'),
                 ),
                 Divider(height: 1),
                 ListTile(
