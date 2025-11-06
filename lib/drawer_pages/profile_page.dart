@@ -1,3 +1,4 @@
+import '../database/ConfigureDB.dart';
 import 'package:flutter/material.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -8,6 +9,26 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+
+  final configureDBHandler = ConfigureDBHandler();
+  List<Map<String, dynamic>> configurationData = [];
+
+  void loadInitialData() async {
+    List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
+    print("Configuration Data: $configureData");
+    if (configureData.isNotEmpty) {
+      setState(() {
+        configurationData = configureData;
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadInitialData();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -109,17 +130,29 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 5),
           Card(
             child: Column(
-              children: const [
+              children: [
                 ListTile(
-                  leading: Icon(Icons.people),
-                  title: Text('Configured Contacts'),
+                  leading: const Icon(Icons.people),
+                  title: const Text('Configured Contacts'),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("Harsh Patel                 +91 1234567890"),
-                      Text("Shreya Patel                +91 2345678901"),
-                      Text("Nimi Patel                    +91 3456789012"),
-                      Text("Khushi Patel                +91 4567890123"),
+                      if (configurationData.isEmpty)
+                        const Text('No configured contacts')
+                      else
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: configurationData.length,
+                          itemBuilder: (context, index) {
+                            final item = configurationData[index];
+                            final displayText = "Name: ${item['recipientName'] ?? ''}, Contact: ${item['recipientNumber'] ?? ''}";
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4.0),
+                              child: Text(displayText),
+                            );
+                          },
+                        ),
                     ],
                   ),
                 ),
