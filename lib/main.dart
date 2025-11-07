@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'drawer_pages/activity_page.dart';
 import 'drawer_pages/configure_page.dart';
 import 'drawer_pages/profile_page.dart';
+import 'auth_pages/signup_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -100,6 +101,32 @@ class _MyHomePageState extends State<MyHomePage> {
               onTap: () => navigateTo(context, ActivityPage()),
             ),
             Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                    child: MaterialButton(
+                      onPressed: () => {print("Login Clicked")},
+                      color: const Color.fromARGB(255, 76, 76, 242),
+                      child: Text(
+                        "Login",
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ),
+                Expanded(
+                    child: MaterialButton(
+                      onPressed: () => { navigateTo(context, SignupPage()) },
+                      color: const Color.fromARGB(255, 57, 136, 82),
+                      child: Text(
+                        "Signup",
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ),
+              ],
+            ),
+            Divider(),
             ListTile(
               leading: Icon(Icons.logout),
               // tileColor: Colors.red,
@@ -107,6 +134,14 @@ class _MyHomePageState extends State<MyHomePage> {
               onTap: () => {print("Logout Clicket 1111")},
             ),
             Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                    child: Text("Powered by HRSJP")
+                ),
+              ],
+            ),
           ],
         ),
       ),
