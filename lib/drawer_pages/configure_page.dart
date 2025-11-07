@@ -9,12 +9,35 @@ class ConfigurePage extends StatefulWidget {
 }
 
 class _ConfigurePageState extends State<ConfigurePage> {
+
+  final configureDBHandler = ConfigureDBHandler();
+  
   var recipientName = "";
   var recipientNumber = "";
   var dhMessageInterval = "";
   var reReminderInterval = "";
+  bool isExpanded = false;
+  List<Map<String, dynamic>> configurationData = [];
 
-  final configureDBHandler = ConfigureDBHandler();
+  void loadInitialData() async {
+    List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
+    print("Configuration Data: $configureData");
+    if (configureData.isNotEmpty || configureData != []) {
+      setState(() {
+        configurationData = configureData;
+      });
+    } else {
+      setState(() {
+        configurationData = [];
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadInitialData();
+  }
 
   void saveData() async {
 
@@ -26,14 +49,15 @@ class _ConfigurePageState extends State<ConfigurePage> {
         'messageRetime': reReminderInterval,
       });
       print("Data Saved Successfully");
+      loadInitialData();
     } else {
       print("Please fill all fields");
     }
   }
 
-  void loadAllData() async {
-    List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
-    print("Configure Data: $configureData");
+  void deleteContact(int id) async {
+    await configureDBHandler.deleteData(id);
+    loadInitialData();
   }
 
   @override
@@ -49,6 +73,66 @@ class _ConfigurePageState extends State<ConfigurePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      isExpanded = !isExpanded;
+                    });
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color.fromARGB(255, 124, 124, 124)),
+                    ),
+                    padding: EdgeInsets.all(10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Configured Contacts - ${configurationData.length}",
+                          style: TextStyle(color: const Color.fromARGB(255, 124, 124, 124), fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        Icon(
+                          isExpanded ? Icons.expand_less : Icons.expand_more,
+                          color: const Color.fromARGB(255, 124, 124, 124),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                if (isExpanded)
+                  Container(
+                    margin: EdgeInsets.symmetric(vertical: 10),
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[200],
+                    ),
+                    child: Column(
+                      children: [
+                        if (configurationData.isEmpty || configurationData == [])
+                          Text('No configured contacts')
+                        else
+                          ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: configurationData.length,
+                            itemBuilder: (context, index) {
+                              final item = configurationData[index];
+                              final displayText = "${item['recipientName'] ?? ''} => r${item['recipientNumber'] ?? ''}";
+                              return ListTile(
+                                title: Text(displayText),
+                                
+                                contentPadding: EdgeInsets.all(0),
+                                trailing: IconButton(onPressed: () { deleteContact(item['id']); }, icon: Icon(Icons.delete, color: Colors.red,) ),
+                              );
+                            },
+                          ),
+                      ]
+                    ),
+                  ),
+                if(!isExpanded)
+                  SizedBox(height: 10),
                 Text(
                   "Configure Settings",
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
@@ -90,7 +174,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                   ),
                   onChanged: (value) => { reReminderInterval = value },
                 ),
-                SizedBox(height: 20),
+                SizedBox(height: 10),
                 Align(
                   alignment: Alignment.centerRight,
                   child: OutlinedButton.icon(
