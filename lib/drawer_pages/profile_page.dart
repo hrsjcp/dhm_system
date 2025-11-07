@@ -159,12 +159,6 @@ class _ProfilePageState extends State<ProfilePage> {
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          Text('About Me', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          const Text(
-            'This is a short bio or additional information about the user. You can display any profile details here.',
-          ),
         ],
       ),
     );
