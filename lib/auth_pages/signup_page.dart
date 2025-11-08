@@ -1,5 +1,6 @@
-
 import 'package:flutter/material.dart';
+import 'package:dhm_system/database/AuthDB.dart';
+import 'package:intl/intl.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -10,21 +11,41 @@ class SignupPage extends StatefulWidget {
 
 class _SignupPageState extends State<SignupPage> {
 
+  final AuthDBHandler authDBHandler = AuthDBHandler();
+
   final _formKey = GlobalKey<FormState>();
   final Map<String, String?> _formData = {
     'name': null,
     'email': null,
+    'password': null,
     'role': null,
     'short_description': null,
     'phone': null,
     'address': null,
   };
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      // Handle form submission logic here
-      print('Form Data: $_formData');
+      String formattedDate = DateFormat('MMM yyyy').format(DateTime.now());
+      try {
+        await authDBHandler.insertUserData({
+          'name': _formData['name'],
+          'email': _formData['email'],
+          'password': _formData['password'],
+          'role': _formData['role'],
+          'short_description': _formData['short_description'],
+          'phone': _formData['phone'],
+          'address': _formData['address'],
+          'status': "Active",
+          'created_at': formattedDate,
+        });
+      } catch (e) {
+        print('Error inserting user data: $e');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error signing up: $e')),
+        );
+      }
     }
   }
 
@@ -65,6 +86,15 @@ class _SignupPageState extends State<SignupPage> {
               ),
               const SizedBox(height: 12),
               TextFormField(
+                decoration: const InputDecoration(labelText: 'Password'),
+                textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.visiblePassword,
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a password' : null,
+                onSaved: (v) => _formData['password'] = v?.trim(),
+                maxLength: 30,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
                 decoration: const InputDecoration(labelText: 'Role'),
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.next,
@@ -98,15 +128,8 @@ class _SignupPageState extends State<SignupPage> {
               ),
               const SizedBox(height: 20),
               ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    _formKey.currentState!.save();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Signed up: ${_formData['name'] ?? ''}')),
-                    );
-                    // handle submission (API call, navigation, etc.)
-                    _submitForm();
-                  }
+                onPressed: () async {
+                  await _submitForm();
                 },
                 child: const Text('Sign up'),
               ),
