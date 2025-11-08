@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:dhm_system/database/AuthDB.dart';
+import 'package:intl/intl.dart';
+
+class SignupPage extends StatefulWidget {
+  const SignupPage({super.key});
+
+  @override
+  State<SignupPage> createState() => _SignupPageState();
+}
+
+class _SignupPageState extends State<SignupPage> {
+
+  final AuthDBHandler authDBHandler = AuthDBHandler();
+
+  final _formKey = GlobalKey<FormState>();
+  final Map<String, String?> _formData = {
+    'name': null,
+    'email': null,
+    'password': null,
+    'role': null,
+    'short_description': null,
+    'phone': null,
+    'address': null,
+  };
+
+  Future<void> _submitForm() async {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+      String formattedDate = DateFormat('MMM yyyy').format(DateTime.now());
+      try {
+        await authDBHandler.insertUserData({
+          'name': _formData['name'],
+          'email': _formData['email'],
+          'password': _formData['password'],
+          'role': _formData['role'],
+          'short_description': _formData['short_description'],
+          'phone': _formData['phone'],
+          'address': _formData['address'],
+          'status': "Active",
+          'created_at': formattedDate,
+        });
+      } catch (e) {
+        print('Error inserting user data: $e');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error signing up: $e')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Signup Page'),
+      ),
+      
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Name'),
+                textInputAction: TextInputAction.next,
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a name' : null,
+                onSaved: (v) => _formData['name'] = v?.trim(),
+                maxLength: 30,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Email'),
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                maxLength: 40,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return 'Please enter an email';
+                  final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
+                  return emailRegex.hasMatch(v.trim()) ? null : 'Enter a valid email';
+                },
+                onSaved: (v) => _formData['email'] = v?.trim(),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Password'),
+                textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.visiblePassword,
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a password' : null,
+                onSaved: (v) => _formData['password'] = v?.trim(),
+                maxLength: 30,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Role'),
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.next,
+                maxLength: 30,
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a role' : null,
+                onSaved: (v) => _formData['role'] = v?.trim(),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Short description'),
+                maxLines: 3,
+                maxLength: 200,
+                textInputAction: TextInputAction.next,
+                onSaved: (v) => _formData['short_description'] = v?.trim(),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Phone (Do not use country code)'),
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                onSaved: (v) => _formData['phone'] = v?.trim(),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Address'),
+                keyboardType: TextInputType.streetAddress,
+                textInputAction: TextInputAction.done,
+                maxLength: 100,
+                onSaved: (v) => _formData['address'] = v?.trim(),
+                
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () async {
+                  await _submitForm();
+                },
+                child: const Text('Sign up'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

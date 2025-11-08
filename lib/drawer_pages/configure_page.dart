@@ -119,7 +119,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                             itemCount: configurationData.length,
                             itemBuilder: (context, index) {
                               final item = configurationData[index];
-                              final displayText = "${item['recipientName'] ?? ''} => r${item['recipientNumber'] ?? ''}";
+                              final displayText = "${item['recipientName'] ?? ''} => ${item['recipientNumber'] ?? ''}";
                               return ListTile(
                                 title: Text(displayText),
                                 
