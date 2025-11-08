@@ -1,3 +1,4 @@
+import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:flutter/material.dart';
 import 'drawer_pages/activity_page.dart';
 import 'drawer_pages/configure_page.dart';
@@ -106,7 +107,7 @@ class _MyHomePageState extends State<MyHomePage> {
               children: [
                 Expanded(
                     child: MaterialButton(
-                      onPressed: () => {print("Login Clicked")},
+                      onPressed: () => { navigateTo(context, LoginPage()) },
                       color: const Color.fromARGB(255, 76, 76, 242),
                       child: Text(
                         "Login",
