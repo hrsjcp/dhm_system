@@ -1,16 +1,23 @@
 import 'package:dhm_system/auth_pages/login_page.dart';
+import 'package:dhm_system/controllers/AuthController.dart';
+import 'package:dhm_system/services/AuthService.dart';
 import 'package:flutter/material.dart';
 import 'drawer_pages/activity_page.dart';
 import 'drawer_pages/configure_page.dart';
 import 'drawer_pages/profile_page.dart';
 import 'auth_pages/signup_page.dart';
+import 'package:get/get.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final loggedInUser = await GetLoggedInUser();
+  Get.put(AuthController());
+  runApp(MyApp(isLoggedIn: loggedInUser != null));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.isLoggedIn});
+  final bool isLoggedIn;
 
   // This widget is the root of your application.
   @override
@@ -20,21 +27,23 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const MyHomePage(title: 'DH Message System'),
+      home: MyHomePage(title: 'DH Message System', isLoggedIn: isLoggedIn),
       // debugShowCheckedModeBanner: false,
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+  const MyHomePage({super.key, required this.title, required this.isLoggedIn});
   final String title;
+  final bool isLoggedIn;
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  final AuthController authController = Get.find<AuthController>();
   int _counter = 0;
 
   void _incrementCounter() {
@@ -48,6 +57,11 @@ class _MyHomePageState extends State<MyHomePage> {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
+  void logoutUser() async {
+    await LogoutUser();
+    authController.logout();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -59,12 +73,12 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-              child: Text(
-                'Use this app to send messages to your saved contacts if you do not open your phone within the specified time. Configure contacts and timeout in settings.',
+              child: Obx(() => Text(
+                authController.isLoggedIn.value ? "User Logged In" : "User Not Logged In",
                 textAlign: TextAlign.center,
-              ),
+              ),),
             ),
             Text(
               '$_counter',
@@ -73,7 +87,7 @@ class _MyHomePageState extends State<MyHomePage> {
           ],
         ),
       ),
-      drawer: Drawer(
+      drawer: Obx(() => Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -89,63 +103,102 @@ class _MyHomePageState extends State<MyHomePage> {
             ListTile(
               leading: Icon(Icons.person),
               title: Text("Profile"),
-              onTap: () => navigateTo(context, ProfilePage()),
+              onTap: () => {
+                if(authController.isLoggedIn.value) {
+                  navigateTo(context, ProfilePage())
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Please log in to access profile page.')),
+                  )
+                }
+              },
             ),
             ListTile(
               leading: Icon(Icons.settings),
               title: Text("Configure"),
-              onTap: () => navigateTo(context, ConfigurePage()),
+              onTap: () => {
+                if(authController.isLoggedIn.value) {
+                  navigateTo(context, ConfigurePage())
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Please log in to access configuration settings.')),
+                  )
+                }
+              },
             ),
             ListTile(
               leading: Icon(Icons.local_activity),
               title: Text("Activity"),
-              onTap: () => navigateTo(context, ActivityPage()),
+              onTap: () => {
+                if(authController.isLoggedIn.value) {
+                  navigateTo(context, ActivityPage())
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Please log in to access activity page.')),
+                  )
+                }
+              },
             ),
             Divider(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Expanded(
-                    child: MaterialButton(
-                      onPressed: () => { navigateTo(context, LoginPage()) },
-                      color: const Color.fromARGB(255, 76, 76, 242),
-                      child: Text(
-                        "Login",
-                        textAlign: TextAlign.center,
+            if(!authController.isLoggedIn.value)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => { navigateTo(context, LoginPage()) },
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            "Login",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                ),
-                Expanded(
-                    child: MaterialButton(
-                      onPressed: () => { navigateTo(context, SignupPage()) },
-                      color: const Color.fromARGB(255, 57, 136, 82),
-                      child: Text(
-                        "Signup",
-                        textAlign: TextAlign.center,
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => { navigateTo(context, SignupPage()) },
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            "Sign up",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                ),
-              ],
-            ),
+                    Divider(),
+                ],
+              ),
+            if(authController.isLoggedIn.value)
+              ListTile(
+                leading: Icon(Icons.logout),
+                // tileColor: Colors.red,
+                title: Text("Logout"),
+                onTap: () => { logoutUser() },
+              ),
             Divider(),
-            ListTile(
-              leading: Icon(Icons.logout),
-              // tileColor: Colors.red,
-              title: Text("Logout"),
-              onTap: () => {print("Logout Clicket 1111")},
-            ),
-            Divider(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Expanded(
-                    child: Text("Powered by HRSJP")
-                ),
-              ],
-            ),
+            if(widget.isLoggedIn)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                      child: Text("Powered by HRSJP")
+                  ),
+                ],
+              ),
           ],
         ),
-      ),
+      ),),
       floatingActionButton: FloatingActionButton(
         onPressed: _incrementCounter,
         tooltip: 'Increment',
