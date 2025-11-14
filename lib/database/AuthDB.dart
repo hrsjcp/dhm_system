@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:dhm_system/services/AuthService.dart';
 
 class AuthDBHandler {
   static Database? _db;
@@ -42,6 +43,7 @@ class AuthDBHandler {
       return await db.insert('user_data', data);
     } else {
       print('User data already exists. Skipping insertion.');
+      print(userData);
       final existingId = userData.first['id'];
       if (existingId is int) {
         return existingId;
@@ -74,5 +76,17 @@ class AuthDBHandler {
       limit: 1,
     );
     return results.isNotEmpty ? results.first : null;
+  }
+
+  Future<bool> loginUser(String email, String password) async {
+    final user = await getUserByEmailAndPassword(email, password);
+    if (user != null) {
+      print('Login successful for user: ${user['name']}');
+      await SaveLogin(email);
+      return true;
+    } else {
+      print('Login failed for email: $email');
+      return false;
+    }
   }
 }

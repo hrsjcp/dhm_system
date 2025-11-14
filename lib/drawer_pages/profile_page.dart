@@ -1,5 +1,8 @@
+import 'package:dhm_system/controllers/AuthController.dart';
+
 import '../database/ConfigureDB.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -11,6 +14,7 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
 
   final configureDBHandler = ConfigureDBHandler();
+  final AuthController authController = Get.find<AuthController>();
   List<Map<String, dynamic>> configurationData = [];
 
   void loadInitialData() async {
@@ -68,7 +72,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         const SizedBox(width: 8),
                         OutlinedButton.icon(
                           onPressed: () {
-                            print("Logout Clicked");
+                            authController.logout();
                           },
                           icon: const Icon(Icons.logout),
                           label: const Text('Logout'),

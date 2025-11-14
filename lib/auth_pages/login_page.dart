@@ -1,7 +1,9 @@
 
 
+import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -13,6 +15,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
 
   final AuthDBHandler authDBHandler = AuthDBHandler();
+  final AuthController authController = Get.find<AuthController>();
 
   final _formKey = GlobalKey<FormState>();
   final Map<String, String?> _formData = {
@@ -24,7 +27,8 @@ class _LoginPageState extends State<LoginPage> {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
       try {
-        final user = await authDBHandler.getUserByEmailAndPassword(_formData['email']!, _formData['password']!);
+        final user = await authDBHandler.loginUser(_formData['email']!, _formData['password']!);
+        authController.login();
         print(user);
       } catch (e) {
         print('Error inserting user data: $e');
