@@ -93,8 +93,8 @@ class _MyHomePageState extends State<MyHomePage> {
           children: [
             UserAccountsDrawerHeader(
               decoration: BoxDecoration(color: Colors.deepPurple),
-              accountName: Text("HRS User"),
-              accountEmail: Text("hrs@gmail.com"),
+              accountName: authController.isLoggedIn.value ? Text("HRS User") : Text("Guest User"),
+              accountEmail: authController.isLoggedIn.value ? Text("hrspatel@gmail.com") : Text("Email not available"),
               currentAccountPicture: CircleAvatar(
                 backgroundColor: Colors.white,
                 child: Icon(Icons.person, size: 40, color: Colors.deepPurple),
@@ -187,14 +187,34 @@ class _MyHomePageState extends State<MyHomePage> {
                 onTap: () => { logoutUser() },
               ),
             Divider(),
-            if(widget.isLoggedIn)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+            if (widget.isLoggedIn)
+              Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16.0),
+              child: Align(
+                alignment: Alignment.center,
+                child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                      child: Text("Powered by HRSJP")
+                  Text(
+                  'Developed by ',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  InkWell(
+                  onTap: () async {
+                    print("HRSJP tapped");
+                  },
+                  child: Text(
+                    'HRSJP',
+                    style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.blue,
+                    fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   ),
                 ],
+                ),
+              ),
               ),
           ],
         ),
