@@ -1,4 +1,6 @@
+import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
+import 'package:dhm_system/database/AuthDB.dart';
 
 import '../database/ConfigureDB.dart';
 import 'package:flutter/material.dart';
@@ -14,11 +16,19 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
 
   final configureDBHandler = ConfigureDBHandler();
+  final authDBHandler = AuthDBHandler();
   final AuthController authController = Get.find<AuthController>();
   List<Map<String, dynamic>> configurationData = [];
+  Map<String, dynamic> userData = {};
+  bool isEditing = false;
 
   void loadInitialData() async {
     List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
+    if (authController.isLoggedIn.value) {
+      final allUsers = await authDBHandler.getAllData();
+      userData = allUsers.isNotEmpty ? allUsers[0] : <String, dynamic>{};
+      print("User Data: $userData");
+    }
     print("Configuration Data: $configureData");
     if (configureData.isNotEmpty) {
       setState(() {
@@ -31,6 +41,21 @@ class _ProfilePageState extends State<ProfilePage> {
   void initState() {
     super.initState();
     loadInitialData();
+  }
+
+  void editUser() {
+    setState(() {
+      isEditing = !isEditing;
+    });
+  }
+
+  void logoutUser() async {
+    authController.logout();
+    setState(() {
+      isEditing = false;
+      userData = {};
+      configurationData = [];
+    });
   }
 
   @override
@@ -53,31 +78,46 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('HRSJP Developer', style: Theme.of(context).textTheme.titleLarge),
+                    isEditing ? TextField(decoration: InputDecoration(labelText: "Name"),) : Text(userData['name'] ?? 'Default User', style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 4),
-                    Text(
-                      'Full Stack Developer',
+                    isEditing ? TextField(decoration: InputDecoration(labelText: "Role"),) : Text(
+                      userData['role'] ?? 'No role specified',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            print("Edit Clicked");
-                          },
-                          icon: const Icon(Icons.edit),
-                          label: const Text('Edit'),
-                        ),
-                        const SizedBox(width: 8),
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            authController.logout();
-                          },
-                          icon: const Icon(Icons.logout),
-                          label: const Text('Logout'),
-                        ),
-                      ],
+                    Obx(() => Row(
+                        children: [
+                          if(authController.isLoggedIn.value)
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                editUser();
+                              },
+                              icon: isEditing ? Icon(Icons.save) : Icon(Icons.edit),
+                              label: isEditing ? Text("Save") : Text('Edit'),
+                            ),
+                          if(authController.isLoggedIn.value)
+                            const SizedBox(width: 8),
+                          if(authController.isLoggedIn.value)
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                logoutUser();
+                              },
+                              icon: const Icon(Icons.logout),
+                              label: const Text('Logout'),
+                            ),
+                          if(!authController.isLoggedIn.value)
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (context) => LoginPage()),
+                                );
+                              },
+                              icon: const Icon(Icons.login),
+                              label: const Text('Login'),
+                            ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -86,29 +126,27 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           const SizedBox(height: 13),
           // Text('Aboutrox(height: 8),
-          const Text(
-            'This is a short bio or additional information about the user. You can display any profile details here.',
-          ),
+          isEditing ? TextField(decoration: InputDecoration(labelText: "Short Description"),) : Text(userData['short_description'] ?? 'This is a default short description about the user. It can be updated later.',),
           const SizedBox(height: 13),
           Card(
             child: Column(
-              children: const [
+              children: [
                 ListTile(
                   leading: Icon(Icons.email),
-                  title: Text('Email'),
-                  subtitle: Text('hrsjp.developer@example.com'),
+                  title: isEditing ? null : Text('Email'),
+                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Email"),) : Text(userData['email'] ?? 'Email not available'),
                 ),
                 Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.phone),
-                  title: Text('Phone'),
-                  subtitle: Text('+91 999 999 9999'),
+                  title: isEditing ? null : Text('Phone'),
+                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Phone"),) : Text(userData['phone'] ?? 'Phone not available'),
                 ),
                 Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.location_on),
-                  title: Text('Address'),
-                  subtitle: Text('123 Main St, City, Country'),
+                  title: isEditing ? null : Text('Address'),
+                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Address"),) : Text(userData['address'] ?? 'Address not available'),
                 ),
               ],
             ),
@@ -116,17 +154,17 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 5),
           Card(
             child: Column(
-              children: const [
+              children: [
                 ListTile(
                   leading: Icon(Icons.calendar_today),
                   title: Text('Member since'),
-                  subtitle: Text('Jan 1, 2020'),
+                  subtitle: Text(userData['created_at'] ?? 'MMM YYYY'),
                 ),
                 Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.lock),
                   title: Text('Account status'),
-                  subtitle: Text('Active'),
+                  subtitle: Text(userData['status'] ?? 'Unknown'),
                 ),
               ],
             ),
