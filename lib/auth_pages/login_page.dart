@@ -2,6 +2,7 @@
 
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
+import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -29,7 +30,7 @@ class _LoginPageState extends State<LoginPage> {
       try {
         final user = await authDBHandler.loginUser(_formData['email']!, _formData['password']!);
         authController.login();
-        print(user);
+        showCustomToast(context, "Login successful. Welcome!");
       } catch (e) {
         print('Error inserting user data: $e');
         ScaffoldMessenger.of(context).showSnackBar(

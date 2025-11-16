@@ -1,6 +1,7 @@
 import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
+import 'package:dhm_system/services/CustomFlushBar.dart';
 
 import '../database/ConfigureDB.dart';
 import 'package:flutter/material.dart';
@@ -101,6 +102,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             OutlinedButton.icon(
                               onPressed: () {
                                 logoutUser();
+                                showCustomToast(context, "Logged out successfully.");
                               },
                               icon: const Icon(Icons.logout),
                               label: const Text('Logout'),

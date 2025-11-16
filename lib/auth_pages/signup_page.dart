@@ -1,3 +1,4 @@
+import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:flutter/material.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:intl/intl.dart';
@@ -40,6 +41,7 @@ class _SignupPageState extends State<SignupPage> {
           'status': "Active",
           'created_at': formattedDate,
         });
+        showCustomToast(context, "Signup successful. You can now log in.");
       } catch (e) {
         print('Error inserting user data: $e');
         ScaffoldMessenger.of(context).showSnackBar(

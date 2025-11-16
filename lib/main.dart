@@ -1,6 +1,7 @@
 import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/services/AuthService.dart';
+import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:flutter/material.dart';
 import 'drawer_pages/activity_page.dart';
 import 'drawer_pages/configure_page.dart';
@@ -107,9 +108,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 if(authController.isLoggedIn.value) {
                   navigateTo(context, ProfilePage())
                 } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Please log in to access profile page.')),
-                  )
+                  showCustomToast(context, "Please log in to access profile page.")
                 }
               },
             ),
@@ -120,9 +119,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 if(authController.isLoggedIn.value) {
                   navigateTo(context, ConfigurePage())
                 } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Please log in to access configuration settings.')),
-                  )
+                  showCustomToast(context, "Please log in to access configuration settings.")
                 }
               },
             ),
@@ -133,9 +130,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 if(authController.isLoggedIn.value) {
                   navigateTo(context, ActivityPage())
                 } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Please log in to access activity page.')),
-                  )
+                  showCustomToast(context, "Please log in to access activity page.")
                 }
               },
             ),
@@ -184,7 +179,10 @@ class _MyHomePageState extends State<MyHomePage> {
                 leading: Icon(Icons.logout),
                 // tileColor: Colors.red,
                 title: Text("Logout"),
-                onTap: () => { logoutUser() },
+                onTap: () => {
+                  logoutUser(),
+                  showCustomToast(context, "Logged out successfully.")
+                },
               ),
             Divider(),
             if (widget.isLoggedIn)
