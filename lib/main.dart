@@ -1,5 +1,6 @@
 import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
+import 'package:dhm_system/drawer_pages/message_methods.dart';
 import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:flutter/material.dart';
@@ -132,6 +133,17 @@ class _MyHomePageState extends State<MyHomePage> {
                 } else {
                   showCustomToast(context, "Please log in to access activity page.")
                 }
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.message),
+              title: Text("Message Methods"),
+              onTap: () => {
+                // if(authController.isLoggedIn.value) {
+                  navigateTo(context, MessageMethodPage())
+                // } else {
+                //   showCustomToast(context, "Please log in to access activity page.")
+                // }
               },
             ),
             Divider(),
