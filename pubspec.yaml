@@ -42,6 +42,7 @@ dependencies:
   another_flushbar: ^1.12.32
   url_launcher: ^6.3.2
   sms_sender: ^1.0.5
+  geolocator: ^10.0.0
 
 dev_dependencies:
   flutter_test:
