@@ -16,6 +16,8 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
   final configureDBHandler = ConfigureDBHandler();
   List<Map<String, dynamic>> configurationData = [];
   bool lightSMS = false;
+  bool lightEmail = false;
+  bool lightLocation = false;
 
   void loadInitialData() async {
     List<Map<String, dynamic>> configureData = await configureDBHandler
@@ -52,6 +54,15 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
     }
   }
 
+  void SendEmail() async {
+    print("Email Cllicked");
+  }
+
+  void SendLocation() async {
+    Position position = await GetCurrentLocation();
+    print("Latitude: ${position.latitude}, Longitude: ${position.longitude}");
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,7 +76,7 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
              children: [
                Expanded(
                  child: Padding(
-                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                    child: OutlinedButton.icon(
                      onPressed: lightSMS ? SendSMS : null,
                      icon: const Icon(Icons.message),
@@ -85,12 +96,55 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
                ),
              ],
             ),
-            ElevatedButton(
-              onPressed: () async {
-                Position position = await GetCurrentLocation();
-                print("Latitude: ${position.latitude}, Longitude: ${position.longitude}");
-              },
-              child: Text("Get Current Location"),
+            Row(
+             mainAxisAlignment: MainAxisAlignment.center,
+             children: [
+               Expanded(
+                 child: Padding(
+                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                   child: OutlinedButton.icon(
+                     onPressed: lightEmail ? SendEmail : null,
+                     icon: const Icon(Icons.email),
+                     label: const Text('Send Email'),
+                   ),
+                 ),
+               ),
+               Switch(
+                 // This bool value toggles the switch.
+                 value: lightEmail,
+                 activeThumbColor: Colors.blue,
+                 onChanged: (bool value) {
+                   setState(() {
+                     lightEmail = value;
+                   });
+                 },
+               ),
+             ],
+            ),
+            Row(
+             mainAxisAlignment: MainAxisAlignment.center,
+             children: [
+               Expanded(
+                 child: Padding(
+                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                   child: OutlinedButton.icon(
+                     onPressed: lightLocation ? SendLocation : null,
+                     icon: const Icon(Icons.location_on),
+                     label: const Text('Get Location'),
+                   ),
+                 ),
+               ),
+               Switch(
+                 // This bool value toggles the switch.
+                 value: lightLocation,
+                 activeThumbColor: Colors.blue,
+                 onChanged: (bool value) {
+                   setState(() {
+                     lightLocation = value;
+                   });
+                 },
+               ),
+             ],
             )
           ],
         ),
