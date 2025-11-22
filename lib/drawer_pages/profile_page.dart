@@ -1,6 +1,7 @@
 import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
+import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 
 import '../database/ConfigureDB.dart';
@@ -27,10 +28,10 @@ class _ProfilePageState extends State<ProfilePage> {
     List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
     if (authController.isLoggedIn.value) {
       final allUsers = await authDBHandler.getAllData();
-      userData = allUsers.isNotEmpty ? allUsers[0] : <String, dynamic>{};
-      print("User Data: $userData");
+      setState(() {
+        userData = allUsers.isNotEmpty ? allUsers[0] : <String, dynamic>{};
+      });
     }
-    print("Configuration Data: $configureData");
     if (configureData.isNotEmpty) {
       setState(() {
         configurationData = configureData;
@@ -58,6 +59,52 @@ class _ProfilePageState extends State<ProfilePage> {
       configurationData = [];
     });
   }
+
+  void removeUserData() async {
+    removeUserAccountPermanently();
+    setState(() {
+      isEditing = false;
+      userData = {};
+      configurationData = [];
+    });
+    showCustomToast(context, "Your account has been removed permanently.");
+  }
+
+  Future<void> _showMyDialog() async {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false, // user must tap button!
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: const Text('Delete Account', style: TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold),),
+        content: const SingleChildScrollView(
+          child: ListBody(
+            children: <Widget>[
+              Text('- This will remove all of your configuration.'),
+              Text('- Would you like to continue to remove your account permanently?'),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            child: const Text('Remove', style: TextStyle(color: Colors.red),),
+            onPressed: () async {
+              Get.log("Account deletion process initiated.");
+              Navigator.of(context).pop();
+              removeUserData();
+            },
+          ),
+          TextButton(
+            child: const Text('Close'),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -203,6 +250,26 @@ class _ProfilePageState extends State<ProfilePage> {
               ],
             ),
           ),
+          SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _showMyDialog,
+                  child: Text('Delete My Account', style: TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),),
+                ),
+              )
+              // Text(
+              //   'DHMS System',
+              //   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.grey),
+              // ),
+            ],
+          ),
+          SizedBox(height: 15),
         ],
       ),
     );

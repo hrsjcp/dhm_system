@@ -1,3 +1,4 @@
+import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:flutter/material.dart';
 import 'package:dhm_system/database/AuthDB.dart';
@@ -30,7 +31,7 @@ class _SignupPageState extends State<SignupPage> {
       _formKey.currentState!.save();
       String formattedDate = DateFormat('MMM yyyy').format(DateTime.now());
       try {
-        await authDBHandler.insertUserData({
+        var user = await authDBHandler.insertUserData({
           'name': _formData['name'],
           'email': _formData['email'],
           'password': _formData['password'],
@@ -41,9 +42,16 @@ class _SignupPageState extends State<SignupPage> {
           'status': "Active",
           'created_at': formattedDate,
         });
-        showCustomToast(context, "Signup successful. You can now log in.");
+        if(user == -1) {
+          showCustomToast(context, "A user account already exists. Please log in instead.");
+        } else {
+          showCustomToast(context, "Signup successful. You can now log in.");
+          // Navigator.push(
+          //   context,
+          //   MaterialPageRoute(builder: (context) => const LoginPage()),
+          // );
+        }
       } catch (e) {
-        print('Error inserting user data: $e');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error signing up: $e')),
         );
