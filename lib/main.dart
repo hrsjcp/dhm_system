@@ -139,11 +139,11 @@ class _MyHomePageState extends State<MyHomePage> {
               leading: Icon(Icons.message),
               title: Text("Message Methods"),
               onTap: () => {
-                // if(authController.isLoggedIn.value) {
+                if(authController.isLoggedIn.value) {
                   navigateTo(context, MessageMethodPage())
-                // } else {
-                //   showCustomToast(context, "Please log in to access activity page.")
-                // }
+                } else {
+                  showCustomToast(context, "Please log in to access Message Methods page.")
+                }
               },
             ),
             Divider(),
