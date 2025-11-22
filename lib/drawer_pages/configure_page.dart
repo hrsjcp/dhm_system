@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../database/ConfigureDB.dart';
+import 'package:dhm_system/services/CustomFlushBar.dart';
 
 class ConfigurePage extends StatefulWidget {
   const ConfigurePage({super.key});
@@ -21,7 +22,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
 
   void loadInitialData() async {
     List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
-    print("Configuration Data: $configureData");
+
     if (configureData.isNotEmpty || configureData != []) {
       setState(() {
         configurationData = configureData;
@@ -48,10 +49,9 @@ class _ConfigurePageState extends State<ConfigurePage> {
         'messageTime': dhMessageInterval,
         'messageRetime': reReminderInterval,
       });
-      print("Data Saved Successfully");
       loadInitialData();
     } else {
-      print("Please fill all fields");
+      showCustomToast(context, 'Please fill all fields.');
     }
   }
 

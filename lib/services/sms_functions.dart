@@ -18,8 +18,6 @@ void sendSms(String number, String message) async {
 }
 
 void sendAutomaticSMS(String phoneNumber, String message) async {
-  print(phoneNumber);
-  print(message);
   // Only applicable for Android (used to select SIM card if the device has dual SIM)
   List<Map<String, dynamic>> simCards = await SmsSender.getSimCards();
 

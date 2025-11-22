@@ -39,14 +39,11 @@ class AuthDBHandler {
     final db = await database;
     List<Map<String, dynamic>> userData = await getAllData();
     if (userData.isEmpty) {
-      print('Inserting new user data: $data');
       return await db.insert('user_data', data);
     } else {
-      print('User data already exists. Skipping insertion.');
-      print(userData);
       final existingId = userData.first['id'];
       if (existingId is int) {
-        return existingId;
+        return -1; // Return -1 to indicate no new insertion
       }
       return 0;
     }
@@ -81,11 +78,9 @@ class AuthDBHandler {
   Future<bool> loginUser(String email, String password) async {
     final user = await getUserByEmailAndPassword(email, password);
     if (user != null) {
-      print('Login successful for user: ${user['name']}');
       await SaveLogin(email);
       return true;
     } else {
-      print('Login failed for email: $email');
       return false;
     }
   }

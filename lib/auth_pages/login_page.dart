@@ -29,10 +29,14 @@ class _LoginPageState extends State<LoginPage> {
       _formKey.currentState!.save();
       try {
         final user = await authDBHandler.loginUser(_formData['email']!, _formData['password']!);
-        authController.login();
-        showCustomToast(context, "Login successful. Welcome!");
+
+        if(user) {
+          authController.login();
+          showCustomToast(context, "Login successful. Welcome!");
+        } else {
+          showCustomToast(context, 'Login Failed - Invalid email or password.');
+        }
       } catch (e) {
-        print('Error inserting user data: $e');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error signing up: $e')),
         );

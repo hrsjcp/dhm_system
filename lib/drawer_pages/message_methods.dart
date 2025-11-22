@@ -40,13 +40,12 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
   }
 
   void SendSMS() async {
-    print("SMS Cllicked");
     if (configurationData.isEmpty || configurationData == []) {
       showCustomToast(context, "Contact details are not configured");
     } else {
       var firstUser = configurationData[0];
-      print(firstUser);
       Position position = await GetCurrentLocation();
+
       String message =
           "Help Me.\nMy location: https://www.google.com/maps/search/?api=1&query=${position.latitude},${position.longitude}";
       
