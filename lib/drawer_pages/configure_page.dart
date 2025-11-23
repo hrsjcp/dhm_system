@@ -1,4 +1,6 @@
+import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../database/ConfigureDB.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 
@@ -11,7 +13,8 @@ class ConfigurePage extends StatefulWidget {
 
 class _ConfigurePageState extends State<ConfigurePage> {
 
-  final configureDBHandler = ConfigureDBHandler();
+  final ConfigureDBHandler configureDBHandler = ConfigureDBHandler();
+  final ActivityDBHandler activityDBHandler = ActivityDBHandler();
   
   var recipientName = "";
   var recipientNumber = "";
@@ -50,6 +53,14 @@ class _ConfigurePageState extends State<ConfigurePage> {
         'messageRetime': reReminderInterval,
       });
       loadInitialData();
+      await activityDBHandler.insertActivity({
+        'heading': 'Contact Added',
+        'description': '$recipientNumber has been added as contact.',
+        'time': DateFormat(
+              'yyyy-MM-dd HH:mm a',
+            ).format(DateTime.now()).toString(),
+      });
+      showCustomToast(context, 'Configuration saved successfully.');
     } else {
       showCustomToast(context, 'Please fill all fields.');
     }
@@ -119,7 +130,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                             itemCount: configurationData.length,
                             itemBuilder: (context, index) {
                               final item = configurationData[index];
-                              final displayText = "${item['recipientName'] ?? ''} => ${item['recipientNumber'] ?? ''}";
+                              final displayText = "${item['recipientName'] ?? ''}: ${item['recipientNumber'] ?? ''}";
                               return ListTile(
                                 title: Text(displayText),
                                 

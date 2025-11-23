@@ -1,3 +1,4 @@
+import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:flutter/material.dart';
 
 class ActivityData {
@@ -21,28 +22,28 @@ class ActivityPage extends StatefulWidget {
 
 class _ActivityPageState extends State<ActivityPage> {
 
-  List<ActivityData> activities = [
-    ActivityData(
-      actityTitle: "Activity 1",
-      actityDetail: "Details about Activity 1",
-      activityTime: "2024-06-01 10:00 AM",
-    ),
-    ActivityData(
-      actityTitle: "Activity 2",
-      actityDetail: "Details about Activity 2",
-      activityTime: "2024-06-01 11:00 AM",
-    ),
-    ActivityData(
-      actityTitle: "Activity 3",
-      actityDetail: "Details about Activity 3",
-      activityTime: "2024-06-01 12:00 PM",
-    ),
-    ActivityData(
-      actityTitle: "Activity 4",
-      actityDetail: "Details about Activity 4",
-      activityTime: "2024-06-01 01:00 PM",
-    ),
-  ];
+  final activityDBHandler = ActivityDBHandler();
+  List<Map<String, dynamic>> activitiesData = [];
+
+  void loadInitialData() async {
+    List<Map<String, dynamic>> activityData = await activityDBHandler.getAllData();
+    print(activityData);
+    if (activityData.isNotEmpty || activityData != []) {
+      setState(() {
+        activitiesData = activityData;
+      });
+    } else {
+      setState(() {
+        activitiesData = [];
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadInitialData();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,36 +54,61 @@ class _ActivityPageState extends State<ActivityPage> {
       body: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            // List view of activities
-            Expanded(
-              child: ListView.builder(
-                itemCount: activities.length,
-                itemBuilder: (context, index) {
-                  final activity = activities[index];
-                  return Card(
-                    key: ValueKey(activity.actityTitle), // Add unique key
-                    margin: EdgeInsets.symmetric(vertical: 5, horizontal: 15),
-                    child: ListTile(
-                      leading: Icon(Icons.message_outlined),
-                      title: Text(activity.actityTitle),
-                      subtitle: Text(activity.actityDetail),
-                      trailing: Text(
-                        activity.activityTime,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                      ),
-                    ),
-                  );
-                },
+            if (activitiesData.isEmpty || activitiesData == [])
+              Card(
+                margin: EdgeInsets.symmetric(vertical: 5, horizontal: 15),
+                child: ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text("No activities available"),
+                ),
               ),
-            ),
+            // List view of activities
+            if (activitiesData.isNotEmpty && activitiesData != [])
+              Expanded(
+                child: ListView.builder(
+                  itemCount: activitiesData.length,
+                  itemBuilder: (context, index) {
+                    final activity = activitiesData[index];
+                    return Card(
+                      margin: EdgeInsets.symmetric(vertical: 5, horizontal: 15),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            title: Text(
+                              activity['heading'],
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            subtitle: Text(activity['description']),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 16.0, bottom: 8.0),
+                            child: Text(
+                              activity['time'],
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 16.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    "Total Activities: ${activities.length}",
+                    "Total Activities: ${activitiesData.length}",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,

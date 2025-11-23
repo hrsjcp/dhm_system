@@ -1,4 +1,5 @@
 import 'package:dhm_system/auth_pages/login_page.dart';
+import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:flutter/material.dart';
 import 'package:dhm_system/database/AuthDB.dart';
@@ -12,8 +13,8 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
-
   final AuthDBHandler authDBHandler = AuthDBHandler();
+  final ActivityDBHandler activityDBHandler = ActivityDBHandler();
 
   final _formKey = GlobalKey<FormState>();
   final Map<String, String?> _formData = {
@@ -42,9 +43,19 @@ class _SignupPageState extends State<SignupPage> {
           'status': "Active",
           'created_at': formattedDate,
         });
-        if(user == -1) {
-          showCustomToast(context, "A user account already exists. Please log in instead.");
+        if (user == -1) {
+          showCustomToast(
+            context,
+            "A user account already exists. Please log in instead.",
+          );
         } else {
+          await activityDBHandler.insertActivity({
+            'heading': 'Account Created',
+            'description': 'You have created your new account!',
+            'time': DateFormat(
+              'yyyy-MM-dd HH:mm a',
+            ).format(DateTime.now()).toString(),
+          });
           showCustomToast(context, "Signup successful. You can now log in.");
           // Navigator.push(
           //   context,
@@ -52,9 +63,9 @@ class _SignupPageState extends State<SignupPage> {
           // );
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error signing up: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error signing up: $e')));
       }
     }
   }
@@ -62,10 +73,7 @@ class _SignupPageState extends State<SignupPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Signup Page'),
-      ),
-      
+      appBar: AppBar(title: const Text('Signup Page')),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -77,7 +85,9 @@ class _SignupPageState extends State<SignupPage> {
               TextFormField(
                 decoration: const InputDecoration(labelText: 'Name'),
                 textInputAction: TextInputAction.next,
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a name' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Please enter a name'
+                    : null,
                 onSaved: (v) => _formData['name'] = v?.trim(),
                 maxLength: 30,
               ),
@@ -88,9 +98,12 @@ class _SignupPageState extends State<SignupPage> {
                 textInputAction: TextInputAction.next,
                 maxLength: 40,
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Please enter an email';
+                  if (v == null || v.trim().isEmpty)
+                    return 'Please enter an email';
                   final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
-                  return emailRegex.hasMatch(v.trim()) ? null : 'Enter a valid email';
+                  return emailRegex.hasMatch(v.trim())
+                      ? null
+                      : 'Enter a valid email';
                 },
                 onSaved: (v) => _formData['email'] = v?.trim(),
               ),
@@ -99,7 +112,9 @@ class _SignupPageState extends State<SignupPage> {
                 decoration: const InputDecoration(labelText: 'Password'),
                 textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.visiblePassword,
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a password' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Please enter a password'
+                    : null,
                 onSaved: (v) => _formData['password'] = v?.trim(),
                 maxLength: 30,
               ),
@@ -109,12 +124,16 @@ class _SignupPageState extends State<SignupPage> {
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.next,
                 maxLength: 30,
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a role' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Please enter a role'
+                    : null,
                 onSaved: (v) => _formData['role'] = v?.trim(),
               ),
               const SizedBox(height: 12),
               TextFormField(
-                decoration: const InputDecoration(labelText: 'Short description'),
+                decoration: const InputDecoration(
+                  labelText: 'Short description',
+                ),
                 maxLines: 3,
                 maxLength: 200,
                 textInputAction: TextInputAction.next,
@@ -122,7 +141,9 @@ class _SignupPageState extends State<SignupPage> {
               ),
               const SizedBox(height: 12),
               TextFormField(
-                decoration: const InputDecoration(labelText: 'Phone (Do not use country code)'),
+                decoration: const InputDecoration(
+                  labelText: 'Phone (Do not use country code)',
+                ),
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
                 onSaved: (v) => _formData['phone'] = v?.trim(),
@@ -134,15 +155,43 @@ class _SignupPageState extends State<SignupPage> {
                 textInputAction: TextInputAction.done,
                 maxLength: 100,
                 onSaved: (v) => _formData['address'] = v?.trim(),
-                
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () async {
                   await _submitForm();
                 },
                 child: const Text('Sign up'),
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                child: Align(
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Already have an account? ',
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                      InkWell(
+                        onTap: () async {
+                          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginPage()));
+                        },
+                        child: Text(
+                          'Login',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.blue,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
             ],
           ),
         ),
