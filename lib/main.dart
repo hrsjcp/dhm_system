@@ -197,35 +197,34 @@ class _MyHomePageState extends State<MyHomePage> {
                 },
               ),
             Divider(),
-            if (widget.isLoggedIn)
-              Padding(
+            Padding(
               padding: const EdgeInsets.symmetric(vertical: 16.0),
-              child: Align(
-                alignment: Alignment.center,
-                child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                  'Developed by ',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                  InkWell(
-                  onTap: () async {
-                    print("HRSJP tapped");
-                  },
-                  child: Text(
-                    'HRSJP',
-                    style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.blue,
-                    fontWeight: FontWeight.w600,
+                child: Align(
+                  alignment: Alignment.center,
+                  child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                    'Developed by ',
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
-                  ),
-                  ),
-                ],
+                    InkWell(
+                      onTap: () async {
+                        print("HRSJP tapped");
+                      },
+                      child: Text(
+                        'HRSJP',
+                        style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.blue,
+                        fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              ),
+            ),
           ],
         ),
       ),),

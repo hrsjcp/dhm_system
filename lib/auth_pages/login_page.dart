@@ -1,10 +1,13 @@
 
 
+import 'package:dhm_system/auth_pages/signup_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
+import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -17,6 +20,7 @@ class _LoginPageState extends State<LoginPage> {
 
   final AuthDBHandler authDBHandler = AuthDBHandler();
   final AuthController authController = Get.find<AuthController>();
+  final ActivityDBHandler activityDBHandler = ActivityDBHandler();
 
   final _formKey = GlobalKey<FormState>();
   final Map<String, String?> _formData = {
@@ -32,6 +36,11 @@ class _LoginPageState extends State<LoginPage> {
 
         if(user) {
           authController.login();
+          await activityDBHandler.insertActivity({
+            'heading': 'Logged In',
+            'description': 'You have loggedIn into your account!',
+            'time': DateFormat('yyyy-MM-dd HH:mm a').format(DateTime.now()).toString(),
+          });
           showCustomToast(context, "Login successful. Welcome!");
         } else {
           showCustomToast(context, 'Login Failed - Invalid email or password.');
@@ -85,6 +94,35 @@ class _LoginPageState extends State<LoginPage> {
                 },
                 child: const Text('Login'),
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                child: Align(
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Don\'t have an account? ',
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                      InkWell(
+                        onTap: () async {
+                          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => SignupPage()));
+                        },
+                        child: Text(
+                          'Signup',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.blue,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
             ],
           ),
         ),
