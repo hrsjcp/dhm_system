@@ -25,23 +25,20 @@ void removeUserAccountPermanently() async {
   final ActivityDBHandler activityDBHandler = ActivityDBHandler();
   final authController = AuthController();
 
-  List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
-  List<Map<String, dynamic>> activityData = await activityDBHandler.getAllData();
-  List<Map<String, dynamic>> userData = await authDBHandler.getAllData();
+  // List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
+  // List<Map<String, dynamic>> activityData = await activityDBHandler.getAllData();
+  // List<Map<String, dynamic>> userData = await authDBHandler.getAllData();
 
-  configureData.forEach((data) async {
-    await configureDBHandler.deleteData(data['id']);
-  });
-
-  print("BEFORE: $activityData");
-  activityData.forEach((data) async {
-    await activityDBHandler.deleteData(data['id']);
-  });
+  print("BEFORE: ${await configureDBHandler.getAllData()}");
+  print("BEFORE: ${await activityDBHandler.getAllData()}");
+  print("BEFORE: ${await authDBHandler.getAllData()}");
+  await configureDBHandler.clearAllConfigureData();
+  await activityDBHandler.clearAllActivityData();
+  await authDBHandler.clearUserData();
+  print("AFTER: ${await configureDBHandler.getAllData()}");
   print("AFTER: ${await activityDBHandler.getAllData()}");
+  print("AFTER: ${await authDBHandler.getAllData()}");
 
-  userData.forEach((data) async {
-    await authDBHandler.deleteData(data['id']);
-  });
 
   await LogoutUser();
   authController.logout();

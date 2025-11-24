@@ -84,4 +84,9 @@ class AuthDBHandler {
       return false;
     }
   }
+  
+  Future<int> clearUserData() async {
+    final db = await database;
+    return await db.delete('user_data');
+  }
 }

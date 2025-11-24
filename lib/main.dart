@@ -1,9 +1,11 @@
 import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
+import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/drawer_pages/message_methods.dart';
 import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'drawer_pages/activity_page.dart';
 import 'drawer_pages/configure_page.dart';
 import 'drawer_pages/profile_page.dart';
@@ -46,6 +48,7 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   final AuthController authController = Get.find<AuthController>();
+  final ActivityDBHandler activityDBHandler = ActivityDBHandler();
   int _counter = 0;
 
   void _incrementCounter() {
@@ -62,6 +65,11 @@ class _MyHomePageState extends State<MyHomePage> {
   void logoutUser() async {
     await LogoutUser();
     authController.logout();
+    await activityDBHandler.insertActivity({
+      'heading': 'Logout',
+      'description': 'You have logged out!',
+      'time': DateFormat('yyyy-MM-dd HH:mm a').format(DateTime.now()).toString(),
+    });
   }
 
   @override

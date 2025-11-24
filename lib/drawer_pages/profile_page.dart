@@ -70,41 +70,41 @@ class _ProfilePageState extends State<ProfilePage> {
     showCustomToast(context, "Your account has been removed permanently.");
   }
 
-  Future<void> _showMyDialog() async {
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false, // user must tap button!
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: const Text('Delete Account', style: TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold),),
-        content: const SingleChildScrollView(
-          child: ListBody(
-            children: <Widget>[
-              Text('- This will remove all of your configuration.'),
-              Text('- Would you like to continue to remove your account permanently?'),
-            ],
+  Future<void> _showDeleteConfirmationDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Account', style: TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold),),
+          content: const SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Text('- This will remove all of your configuration.'),
+                Text('- Would you like to continue to remove your account permanently?'),
+              ],
+            ),
           ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            child: const Text('Remove', style: TextStyle(color: Colors.red),),
-            onPressed: () async {
-              Get.log("Account deletion process initiated.");
-              Navigator.of(context).pop();
-              removeUserData();
-            },
-          ),
-          TextButton(
-            child: const Text('Close'),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-      );
-    },
-  );
-}
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Remove', style: TextStyle(color: Colors.red),),
+              onPressed: () async {
+                Get.log("Account deletion process initiated.");
+                Navigator.of(context).pop();
+                removeUserData();
+              },
+            ),
+            TextButton(
+              child: const Text('Close'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +256,7 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: _showMyDialog,
+                  onPressed: _showDeleteConfirmationDialog,
                   child: Text('Delete My Account', style: TextStyle(
                     color: Colors.red,
                     fontWeight: FontWeight.bold,
