@@ -48,4 +48,9 @@ class ConfigureDBHandler {
     final db = await database;
     return await db.delete('configure_data', where: 'id = ?', whereArgs: [id]);
   }
+
+  Future<int> clearAllConfigureData() async {
+    final db = await database;
+    return await db.delete('configure_data');
+  }
 }

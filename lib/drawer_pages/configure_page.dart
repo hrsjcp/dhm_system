@@ -66,9 +66,50 @@ class _ConfigurePageState extends State<ConfigurePage> {
     }
   }
 
-  void deleteContact(int id) async {
+  void deleteContact(int id, String recipientNumber) async {
     await configureDBHandler.deleteData(id);
+    await activityDBHandler.insertActivity({
+        'heading': 'Contact Removed',
+        'description': '$recipientNumber has been removed as contact.',
+        'time': DateFormat(
+              'yyyy-MM-dd HH:mm a',
+            ).format(DateTime.now()).toString(),
+      });
     loadInitialData();
+  }
+
+  Future<void> _showDeleteContactDialog(int id, String recipientNumber) async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Contact', style: TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold),),
+          content: const SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Text('Are you sure you want to remove this contact?'),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Remove', style: TextStyle(color: Colors.red),),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                deleteContact(id, recipientNumber);
+              },
+            ),
+            TextButton(
+              child: const Text('Close'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -135,7 +176,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                                 title: Text(displayText),
                                 
                                 contentPadding: EdgeInsets.all(0),
-                                trailing: IconButton(onPressed: () { deleteContact(item['id']); }, icon: Icon(Icons.delete, color: Colors.red,) ),
+                                trailing: IconButton(onPressed: () => _showDeleteContactDialog(item['id'], item['recipientNumber']), icon: Icon(Icons.delete, color: Colors.red,) ),
                               );
                             },
                           ),

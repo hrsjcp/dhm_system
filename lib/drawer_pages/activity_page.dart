@@ -22,12 +22,11 @@ class ActivityPage extends StatefulWidget {
 
 class _ActivityPageState extends State<ActivityPage> {
 
-  final activityDBHandler = ActivityDBHandler();
+  final ActivityDBHandler activityDBHandler = ActivityDBHandler();
   List<Map<String, dynamic>> activitiesData = [];
 
   void loadInitialData() async {
     List<Map<String, dynamic>> activityData = await activityDBHandler.getAllData();
-    print(activityData);
     if (activityData.isNotEmpty || activityData != []) {
       setState(() {
         activitiesData = activityData;
@@ -43,6 +42,41 @@ class _ActivityPageState extends State<ActivityPage> {
   void initState() {
     super.initState();
     loadInitialData();
+  }
+
+  Future<void> _showClearActivityDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Clear All Activities', style: TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold),),
+          content: const SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Text('Are you sure you want to remove all the activities?'),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Remove', style: TextStyle(color: Colors.red),),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await activityDBHandler.clearAllActivityData();
+                loadInitialData();
+              },
+            ),
+            TextButton(
+              child: const Text('Close'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -86,15 +120,21 @@ class _ActivityPageState extends State<ActivityPage> {
                             ),
                             subtitle: Text(activity['description']),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 16.0, bottom: 8.0),
-                            child: Text(
-                              activity['time'],
-                              style: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 12,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+                                child: Text(
+                                  activity['time'],
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                  ),
+                                ),
                               ),
-                            ),
+                              IconButton(onPressed: null, icon: Icon(Icons.delete, color: Colors.red,),),
+                            ],
                           ),
                         ],
                       ),
@@ -105,8 +145,18 @@ class _ActivityPageState extends State<ActivityPage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 16.0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  // if(activitiesData.isNotEmpty && activitiesData != [])
+                  TextButton(
+                    onPressed: activitiesData.isNotEmpty ? _showClearActivityDialog : null,
+                    child: Text(
+                      "Clear All", style: TextStyle(
+                        color: Colors.red,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                   Text(
                     "Total Activities: ${activitiesData.length}",
                     style: TextStyle(

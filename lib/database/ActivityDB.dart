@@ -47,4 +47,9 @@ class ActivityDBHandler {
     final db = await database;
     return await db.delete('activity_data', where: 'id = ?', whereArgs: [id]);
   }
+
+  Future<int> clearAllActivityData() async {
+    final db = await database;
+    return await db.delete('activity_data');
+  }
 }
