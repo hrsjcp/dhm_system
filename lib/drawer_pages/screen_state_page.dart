@@ -60,7 +60,7 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
   }
 
   void _sendSms() async {
-    sendAutomaticSMS();
+    sendAutomaticSMS('Automatic');
   }
 
   @override

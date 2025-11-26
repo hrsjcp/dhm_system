@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:dhm_system/services/sms_functions.dart';
 import '../database/ConfigureDB.dart';
 import 'package:dhm_system/services/location_functions.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MessageMethodPage extends StatefulWidget {
   const MessageMethodPage({super.key});
@@ -17,6 +18,11 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
   bool lightSMS = false;
   bool lightEmail = false;
   bool lightLocation = false;
+  bool lightWhatsApp = false;
+  
+  String whatsappInvalidMessage = "";
+  String whatsappNumber = "";
+  String whatsappMessage = "";
 
   void loadInitialData() async {
     List<Map<String, dynamic>> configureData = await configureDBHandler
@@ -39,7 +45,7 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
   }
 
   void SendSMS() async {
-    sendAutomaticSMS();
+    sendAutomaticSMS('Manual');
   }
 
   void SendEmail() async {
@@ -51,90 +57,235 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
     print("Latitude: ${position.latitude}, Longitude: ${position.longitude}");
   }
 
+  void SendWhatsApp() async {
+    if(whatsappNumber.length < 10 || whatsappNumber.length > 10){
+      setState(() {
+        whatsappInvalidMessage = "Whatsapp number must be 10 digits only";
+      });
+      return;
+    }
+    if(whatsappMessage.length < 5){
+      setState(() {
+        whatsappInvalidMessage = "Whatsapp message must be at least 5 characters";
+      });
+      return;
+    }
+    setState(() {
+      whatsappInvalidMessage = "";
+    });
+    String whatsappMessageEncoded = Uri.encodeComponent(whatsappMessage);
+    String whatsappUrl = "https://wa.me/$whatsappNumber?text=$whatsappMessageEncoded";
+    print("WhatsApp URL: $whatsappUrl");
+    // _launchURL(whatsappUrl);
+  }
+
+  Future<void> _launchURL(String urlString) async {
+    final Uri uri = Uri.parse(urlString);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication, // Opens in external browser
+      );
+    } else {
+      throw 'Could not launch $urlString';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Message Methods")),
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            Row(
-             mainAxisAlignment: MainAxisAlignment.center,
-             children: [
-               Expanded(
-                 child: Padding(
-                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                   child: OutlinedButton.icon(
-                     onPressed: lightSMS ? SendSMS : null,
-                     icon: const Icon(Icons.message),
-                     label: const Text('Send SMS'),
-                   ),
-                 ),
-               ),
-               Switch(
-                 // This bool value toggles the switch.
-                 value: lightSMS,
-                 activeThumbColor: Colors.blue,
-                 onChanged: (bool value) {
-                   setState(() {
-                     lightSMS = value;
-                   });
-                 },
-               ),
-             ],
-            ),
-            Row(
-             mainAxisAlignment: MainAxisAlignment.center,
-             children: [
-               Expanded(
-                 child: Padding(
-                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                   child: OutlinedButton.icon(
-                     onPressed: lightEmail ? SendEmail : null,
-                     icon: const Icon(Icons.email),
-                     label: const Text('Send Email'),
-                   ),
-                 ),
-               ),
-               Switch(
-                 // This bool value toggles the switch.
-                 value: lightEmail,
-                 activeThumbColor: Colors.blue,
-                 onChanged: (bool value) {
-                   setState(() {
-                     lightEmail = value;
-                   });
-                 },
-               ),
-             ],
-            ),
-            Row(
-             mainAxisAlignment: MainAxisAlignment.center,
-             children: [
-               Expanded(
-                 child: Padding(
-                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                   child: OutlinedButton.icon(
-                     onPressed: lightLocation ? SendLocation : null,
-                     icon: const Icon(Icons.location_on),
-                     label: const Text('Get Location'),
-                   ),
-                 ),
-               ),
-               Switch(
-                 // This bool value toggles the switch.
-                 value: lightLocation,
-                 activeThumbColor: Colors.blue,
-                 onChanged: (bool value) {
-                   setState(() {
-                     lightLocation = value;
-                   });
-                 },
-               ),
-             ],
-            )
-          ],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      child: OutlinedButton.icon(
+                        onPressed: lightSMS ? SendSMS : null,
+                        icon: const Icon(Icons.sms),
+                        label: const Text('Send SMS'),
+                      ),
+                    ),
+                  ),
+                  Switch(
+                    // This bool value toggles the switch.
+                    value: lightSMS,
+                    activeThumbColor: Colors.blue,
+                    onChanged: (bool value) {
+                      setState(() {
+                        lightSMS = value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      child: OutlinedButton.icon(
+                        onPressed: lightEmail ? SendEmail : null,
+                        icon: const Icon(Icons.email),
+                        label: const Text('Send Email'),
+                      ),
+                    ),
+                  ),
+                  Switch(
+                    // This bool value toggles the switch.
+                    value: lightEmail,
+                    activeThumbColor: Colors.blue,
+                    onChanged: (bool value) {
+                      setState(() {
+                        lightEmail = value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      child: OutlinedButton.icon(
+                        onPressed: lightLocation ? SendLocation : null,
+                        icon: const Icon(Icons.location_on),
+                        label: const Text('Get Location'),
+                      ),
+                    ),
+                  ),
+                  Switch(
+                    // This bool value toggles the switch.
+                    value: lightLocation,
+                    activeThumbColor: Colors.blue,
+                    onChanged: (bool value) {
+                      setState(() {
+                        lightLocation = value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      child: OutlinedButton.icon(
+                        onPressed: lightWhatsApp ? SendWhatsApp : null,
+                        icon: const Icon(Icons.chat),
+                        label: const Text('Send WhatsApp'),
+                      ),
+                    ),
+                  ),
+                  Switch(
+                    // This bool value toggles the switch.
+                    value: lightWhatsApp,
+                    activeThumbColor: Colors.blue,
+                    onChanged: (bool value) {
+                      setState(() {
+                        lightWhatsApp = value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+              if(lightWhatsApp)
+                Card(
+                  margin: const EdgeInsets.only(top: 12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(top: 10),
+                        child: Text(
+                          "WhatsApp Message Configuration",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: 10,
+                          top: 15,
+                          right: 10,
+                        ),
+                        child: TextField(
+                          decoration: InputDecoration(
+                            labelText: "WhatsApp Number",
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(20)),
+                            ),
+                          ),
+                          style: TextStyle(height: 1),
+                          // maxLength: 10,
+                          onChanged: (value) => {whatsappNumber = value},
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: 10,
+                          top: 8,
+                          right: 10,
+                        ),
+                        child: TextField(
+                          decoration: InputDecoration(
+                            labelText: "WA Message",
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(20)),
+                            ),
+                          ),
+                          style: TextStyle(height: 1),
+                          onChanged: (value) => {whatsappMessage = value},
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 10,
+                              top: 4,
+                              right: 10,
+                              bottom: 10,
+                            ),
+                            child: OutlinedButton(
+                              onPressed: () => SendWhatsApp(),
+                              child: const Text('Send'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
