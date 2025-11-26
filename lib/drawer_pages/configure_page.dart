@@ -1,4 +1,5 @@
 import 'package:dhm_system/database/ActivityDB.dart';
+import 'package:dhm_system/services/activity_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../database/ConfigureDB.dart';
@@ -52,14 +53,8 @@ class _ConfigurePageState extends State<ConfigurePage> {
         'messageTime': dhMessageInterval,
         'messageRetime': reReminderInterval,
       });
+      addActivityIntoDatabase("Contact Added", "$recipientNumber has been added as contact");
       loadInitialData();
-      await activityDBHandler.insertActivity({
-        'heading': 'Contact Added',
-        'description': '$recipientNumber has been added as contact.',
-        'time': DateFormat(
-              'yyyy-MM-dd HH:mm a',
-            ).format(DateTime.now()).toString(),
-      });
       showCustomToast(context, 'Configuration saved successfully.');
     } else {
       showCustomToast(context, 'Please fill all fields.');
@@ -68,13 +63,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
 
   void deleteContact(int id, String recipientNumber) async {
     await configureDBHandler.deleteData(id);
-    await activityDBHandler.insertActivity({
-        'heading': 'Contact Removed',
-        'description': '$recipientNumber has been removed as contact.',
-        'time': DateFormat(
-              'yyyy-MM-dd HH:mm a',
-            ).format(DateTime.now()).toString(),
-      });
+    addActivityIntoDatabase("Contact Removed", "$recipientNumber has been removed as contact");
     loadInitialData();
   }
 

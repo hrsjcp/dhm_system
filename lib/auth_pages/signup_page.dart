@@ -1,6 +1,7 @@
 import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
+import 'package:dhm_system/services/activity_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:intl/intl.dart';
@@ -49,18 +50,8 @@ class _SignupPageState extends State<SignupPage> {
             "A user account already exists. Please log in instead.",
           );
         } else {
-          await activityDBHandler.insertActivity({
-            'heading': 'Account Created',
-            'description': 'You have created your new account!',
-            'time': DateFormat(
-              'yyyy-MM-dd HH:mm a',
-            ).format(DateTime.now()).toString(),
-          });
+          addActivityIntoDatabase("Account Created", "You have created your new account!");
           showCustomToast(context, "Signup successful. You can now log in.");
-          // Navigator.push(
-          //   context,
-          //   MaterialPageRoute(builder: (context) => const LoginPage()),
-          // );
         }
       } catch (e) {
         ScaffoldMessenger.of(

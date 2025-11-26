@@ -5,6 +5,7 @@ import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
+import 'package:dhm_system/services/activity_functions.dart';
 
 import '../database/ConfigureDB.dart';
 import 'package:flutter/material.dart';
@@ -48,6 +49,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void editUser() {
+    if(isEditing) {
+      showCustomToast(context, "User information updated successfully.");
+      addActivityIntoDatabase("Profile Update", "You have updated your profile information.");
+    }
     setState(() {
       isEditing = !isEditing;
     });
@@ -60,6 +65,7 @@ class _ProfilePageState extends State<ProfilePage> {
       userData = {};
       configurationData = [];
     });
+    addActivityIntoDatabase("Logout", "You have logged out!");
   }
 
   void removeUserData() async {
@@ -245,7 +251,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           itemCount: configurationData.length,
                           itemBuilder: (context, index) {
                             final item = configurationData[index];
-                            final displayText = "Name: ${item['recipientName'] ?? ''}, Contact: ${item['recipientNumber'] ?? ''}";
+                            final displayText = "${index+1}. ${item['recipientName'] ?? ''}: ${item['recipientNumber'] ?? ''}${index==0 ? '  (Primary)' : ''}";
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4.0),
                               child: Text(displayText),

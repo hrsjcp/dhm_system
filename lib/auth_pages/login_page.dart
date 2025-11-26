@@ -5,6 +5,7 @@ import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/database/ActivityDB.dart';
+import 'package:dhm_system/services/activity_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -36,11 +37,7 @@ class _LoginPageState extends State<LoginPage> {
 
         if(user) {
           authController.login();
-          await activityDBHandler.insertActivity({
-            'heading': 'Logged In',
-            'description': 'You have loggedIn into your account!',
-            'time': DateFormat('yyyy-MM-dd HH:mm a').format(DateTime.now()).toString(),
-          });
+          addActivityIntoDatabase("Logged In", "You have loggedIn into your account!");
           showCustomToast(context, "Login successful. Welcome!");
         } else {
           showCustomToast(context, 'Login Failed - Invalid email or password.');
