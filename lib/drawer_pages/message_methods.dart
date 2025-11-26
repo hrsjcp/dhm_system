@@ -39,7 +39,7 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
   }
 
   void SendSMS() async {
-    sendAutomaticSMS();
+    sendAutomaticSMS('Manual');
   }
 
   void SendEmail() async {

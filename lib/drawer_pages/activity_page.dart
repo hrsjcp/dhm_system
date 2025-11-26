@@ -122,7 +122,10 @@ class _ActivityPageState extends State<ActivityPage> {
                                   ),
                                 ),
                               ),
-                              IconButton(onPressed: null, icon: Icon(Icons.delete, color: Colors.red,),),
+                              IconButton(onPressed: () => {
+                                activityDBHandler.deleteData(activity['id']),
+                                loadInitialData(),
+                              }, icon: Icon(Icons.delete, color: Colors.red,),),
                             ],
                           ),
                         ],
