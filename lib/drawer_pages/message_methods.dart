@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:dhm_system/services/sms_functions.dart';
 import '../database/ConfigureDB.dart';
-import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/services/location_functions.dart';
 
 class MessageMethodPage extends StatefulWidget {
@@ -40,17 +39,7 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
   }
 
   void SendSMS() async {
-    if (configurationData.isEmpty || configurationData == []) {
-      showCustomToast(context, "Contact details are not configured");
-    } else {
-      var firstUser = configurationData[0];
-      Position position = await GetCurrentLocation();
-
-      String message =
-          "Help Me.\nMy location: https://www.google.com/maps/search/?api=1&query=${position.latitude},${position.longitude}";
-      
-      sendAutomaticSMS(firstUser['recipientNumber'], message);
-    }
+    sendAutomaticSMS();
   }
 
   void SendEmail() async {

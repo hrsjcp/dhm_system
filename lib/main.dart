@@ -2,6 +2,7 @@ import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/drawer_pages/message_methods.dart';
+import 'package:dhm_system/drawer_pages/screen_state_page.dart';
 import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:flutter/material.dart';
@@ -152,6 +153,18 @@ class _MyHomePageState extends State<MyHomePage> {
                 } else {
                   showCustomToast(context, "Please log in to access Message Methods page.")
                 }
+              },
+            ),
+            Divider(),
+            ListTile(
+              leading: Icon(Icons.event_repeat),
+              title: Text("Screen State"),
+              onTap: () => {
+                // if(authController.isLoggedIn.value) {
+                  navigateTo(context, ScreenStatePage())
+                // } else {
+                //   showCustomToast(context, "Please log in to access Message Methods page.")
+                // }
               },
             ),
             Divider(),

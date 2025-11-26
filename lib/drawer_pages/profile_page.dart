@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
@@ -68,6 +70,12 @@ class _ProfilePageState extends State<ProfilePage> {
       configurationData = [];
     });
     showCustomToast(context, "Your account has been removed permanently.");
+    Timer(Duration(seconds: 2), () {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => LoginPage()),
+      );
+    });
   }
 
   Future<void> _showDeleteConfirmationDialog() async {
