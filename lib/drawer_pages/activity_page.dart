@@ -1,17 +1,6 @@
 import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:flutter/material.dart';
 
-class ActivityData {
-  final String actityTitle;
-  final String actityDetail;
-  final String activityTime;
-
-  ActivityData({
-    required this.actityTitle,
-    required this.actityDetail,
-    required this.activityTime,
-  });
-}
 
 class ActivityPage extends StatefulWidget {
   const ActivityPage({super.key});

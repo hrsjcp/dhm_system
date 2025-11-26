@@ -1,5 +1,9 @@
+import 'package:dhm_system/database/ConfigureDB.dart';
+import 'package:dhm_system/services/location_functions.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:sms_sender/sms_sender.dart';
+import 'package:dhm_system/services/CustomFlushBar.dart';
 
 void sendSms(String number, String message) async {
   final Uri smsUri = Uri(
@@ -17,13 +21,27 @@ void sendSms(String number, String message) async {
   }
 }
 
-void sendAutomaticSMS(String phoneNumber, String message) async {
+void sendAutomaticSMS() async {
+  final ConfigureDBHandler configureDBHandler = ConfigureDBHandler();
   // Only applicable for Android (used to select SIM card if the device has dual SIM)
   List<Map<String, dynamic>> simCards = await SmsSender.getSimCards();
+  List<Map<String, dynamic>> configurationData = await configureDBHandler.getAllData();
+  if (configurationData.isEmpty || configurationData == []) {
+    print("Contact details are not configured");
+  } else {
+    var firstUser = configurationData[0];
+    print(firstUser);
+    Position position = await GetCurrentLocation();
 
-  await SmsSender.sendSms(
-    phoneNumber: phoneNumber,
-    message: message,
-    simSlot: simCards[0]['simSlot'],
-  );
+    String message =
+        "Developer Testing Message.\nMy location: https://www.google.com/maps/search/?api=1&query=${position.latitude},${position.longitude}";
+
+    print("Sending SMS to ${firstUser['recipientNumber']}");
+    
+    await SmsSender.sendSms(
+      phoneNumber: firstUser['recipientNumber'],
+      message: message,
+      simSlot: simCards[0]['simSlot'],
+    );
+  }
 }
