@@ -43,6 +43,7 @@ dependencies:
   url_launcher: ^6.3.2
   sms_sender: ^1.0.5
   geolocator: ^10.0.0
+  flutter_launcher_icons: ^0.13.1
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +60,11 @@ dev_dependencies:
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+
 flutter:
 
   # The following line ensures that the Material Icons font is
