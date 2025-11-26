@@ -251,7 +251,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           itemCount: configurationData.length,
                           itemBuilder: (context, index) {
                             final item = configurationData[index];
-                            final displayText = "Name: ${item['recipientName'] ?? ''}, Contact: ${item['recipientNumber'] ?? ''}";
+                            final displayText = "${index+1}. ${item['recipientName'] ?? ''}: ${item['recipientNumber'] ?? ''}${index==0 ? '  (Primary)' : ''}";
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4.0),
                               child: Text(displayText),
