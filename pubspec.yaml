@@ -42,7 +42,6 @@ dependencies:
   another_flushbar: ^1.12.32
   url_launcher: ^6.3.2
   sms_sender: ^1.0.5
-  geolocator: ^10.0.0
   flutter_launcher_icons: ^0.13.1
   geolocator: ^14.0.2
   screen_state: ^4.1.1
