@@ -1,5 +1,6 @@
 import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/database/ConfigureDB.dart';
+import 'package:dhm_system/services/activity_functions.dart';
 import 'package:dhm_system/services/location_functions.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
@@ -39,13 +40,7 @@ void sendAutomaticSMS(String messageType) async {
     String message =
         "Developer Testing Message.\nMy location: https://www.google.com/maps/search/?api=1&query=${position.latitude},${position.longitude}";
 
-    await activityDBHandler.insertActivity({
-      'heading': 'SMS Sent - $messageType',
-      'description': '$messageType SMS sent to ${firstUser['recipientNumber']}',
-      'time': DateFormat(
-            'yyyy-MM-dd HH:mm a',
-          ).format(DateTime.now()).toString(),
-    });
+    addActivityIntoDatabase("SMS Sent - $messageType", "$messageType SMS sent to ${firstUser['recipientNumber']}");
     
     await SmsSender.sendSms(
       phoneNumber: firstUser['recipientNumber'],

@@ -5,6 +5,7 @@ import 'package:dhm_system/drawer_pages/message_methods.dart';
 import 'package:dhm_system/drawer_pages/screen_state_page.dart';
 import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
+import 'package:dhm_system/services/activity_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'drawer_pages/activity_page.dart';
@@ -66,11 +67,7 @@ class _MyHomePageState extends State<MyHomePage> {
   void logoutUser() async {
     await LogoutUser();
     authController.logout();
-    await activityDBHandler.insertActivity({
-      'heading': 'Logout',
-      'description': 'You have logged out!',
-      'time': DateFormat('yyyy-MM-dd HH:mm a').format(DateTime.now()).toString(),
-    });
+    addActivityIntoDatabase("Logout", "You have logged out!");
   }
 
   @override
@@ -144,6 +141,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 }
               },
             ),
+            Divider(),
             ListTile(
               leading: Icon(Icons.message),
               title: Text("Message Methods"),
@@ -155,7 +153,6 @@ class _MyHomePageState extends State<MyHomePage> {
                 }
               },
             ),
-            Divider(),
             ListTile(
               leading: Icon(Icons.event_repeat),
               title: Text("Screen State"),
