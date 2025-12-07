@@ -95,7 +95,7 @@ class _ActivityPageState extends State<ActivityPage> {
                   itemBuilder: (context, index) {
                     final activity = activitiesData[index];
                     return Card(
-                      margin: EdgeInsets.symmetric(vertical: 5, horizontal: 15),
+                      margin: EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
