@@ -21,6 +21,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
   var recipientNumber = "";
   var dhMessageInterval = "";
   var reReminderInterval = "";
+  var isFieldEnabled = true;
   bool isExpanded = false;
   List<Map<String, dynamic>> configurationData = [];
 
@@ -30,10 +31,16 @@ class _ConfigurePageState extends State<ConfigurePage> {
     if (configureData.isNotEmpty || configureData != []) {
       setState(() {
         configurationData = configureData;
+        if (configurationData.length >= 3) {
+          isFieldEnabled = false;
+        } else {
+          isFieldEnabled = true;
+        }
       });
     } else {
       setState(() {
         configurationData = [];
+        isFieldEnabled = true;
       });
     }
   }
@@ -45,7 +52,6 @@ class _ConfigurePageState extends State<ConfigurePage> {
   }
 
   void saveData() async {
-
     if (recipientName.isNotEmpty && recipientNumber.isNotEmpty && dhMessageInterval.isNotEmpty && reReminderInterval.isNotEmpty) {
       await configureDBHandler.insertData({
         'recipientName': recipientName,
@@ -53,7 +59,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
         'messageTime': dhMessageInterval,
         'messageRetime': reReminderInterval,
       });
-      addActivityIntoDatabase("Contact Added", "$recipientNumber has been added as contact");
+      addActivityIntoDatabase("Contact Added", "******${recipientNumber.substring(6)} has been added as contact");
       loadInitialData();
       showCustomToast(context, 'Configuration saved successfully.');
     } else {
@@ -63,7 +69,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
 
   void deleteContact(int id, String recipientNumber) async {
     await configureDBHandler.deleteData(id);
-    addActivityIntoDatabase("Contact Removed", "$recipientNumber has been removed as contact");
+    addActivityIntoDatabase("Contact Removed", "******${recipientNumber.substring(6)} has been removed as contact");
     loadInitialData();
   }
 
@@ -114,6 +120,9 @@ class _ConfigurePageState extends State<ConfigurePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (configurationData.length >= 3)
+                  Text("Maximum Contact Limit Exceeded", style: TextStyle(color: Colors.red, fontSize: 16, fontWeight: FontWeight.w600),),
+                  SizedBox(height: 10),
                 GestureDetector(
                   onTap: () {
                     setState(() {
@@ -185,6 +194,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                 ),
                 SizedBox(height: 20),
                 TextField(
+                  enabled: isFieldEnabled,
                   decoration: InputDecoration(
                     labelText: "Recipient Name",
                     border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
@@ -193,6 +203,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                 ),
                 SizedBox(height: 10),
                 TextField(
+                  enabled: isFieldEnabled,
                   decoration: InputDecoration(
                     labelText: "Recipient Number",
                     border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
@@ -201,6 +212,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                 ),
                 SizedBox(height: 10),
                 TextField(
+                  enabled: isFieldEnabled,
                   decoration: InputDecoration(
                     labelText: "DH Message Time Interval (In hours)",
                     border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
@@ -209,6 +221,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                 ),
                 SizedBox(height: 10),
                 TextField(
+                  enabled: isFieldEnabled,
                   decoration: InputDecoration(
                     labelText: "Re Reminder Time Interval (In minutes)",
                     border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
@@ -219,9 +232,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: OutlinedButton.icon(
-                    onPressed: () {
-                      saveData();
-                    },
+                    onPressed: isFieldEnabled ? saveData : null,
                     icon: const Icon(Icons.build_outlined),
                     label: const Text('Configure'),
                   ),
