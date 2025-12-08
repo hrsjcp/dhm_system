@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dhm_system/auth_pages/login_page.dart';
+import 'package:dhm_system/auth_pages/signup_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:dhm_system/services/AuthService.dart';
@@ -66,6 +67,7 @@ class _ProfilePageState extends State<ProfilePage> {
       configurationData = [];
     });
     addActivityIntoDatabase("Logout", "You have logged out!");
+    showCustomToast(context, "Logged out successfully.");
   }
 
   void removeUserData() async {
@@ -79,7 +81,7 @@ class _ProfilePageState extends State<ProfilePage> {
     Timer(Duration(seconds: 2), () {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => LoginPage()),
+        MaterialPageRoute(builder: (context) => SignupPage()),
       );
     });
   }
@@ -94,8 +96,8 @@ class _ProfilePageState extends State<ProfilePage> {
           content: const SingleChildScrollView(
             child: ListBody(
               children: <Widget>[
-                Text('- This will remove all of your configuration.'),
-                Text('- Would you like to continue to remove your account permanently?'),
+                Text('* This will remove all of your configuration.'),
+                Text('* Would you like to continue to remove your account permanently?'),
               ],
             ),
           ),
@@ -106,6 +108,40 @@ class _ProfilePageState extends State<ProfilePage> {
                 Get.log("Account deletion process initiated.");
                 Navigator.of(context).pop();
                 removeUserData();
+              },
+            ),
+            TextButton(
+              child: const Text('Close'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _showLogoutConfirmationDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Logout', style: TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold),),
+          content: const SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Text('Are you sure you want to logout?'),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Logout', style: TextStyle(color: Colors.red),),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                logoutUser();
               },
             ),
             TextButton(
@@ -162,8 +198,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           if(authController.isLoggedIn.value)
                             OutlinedButton.icon(
                               onPressed: () {
-                                logoutUser();
-                                showCustomToast(context, "Logged out successfully.");
+                                _showLogoutConfirmationDialog();
                               },
                               icon: const Icon(Icons.logout),
                               label: const Text('Logout'),

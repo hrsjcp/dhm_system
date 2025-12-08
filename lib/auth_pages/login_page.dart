@@ -80,6 +80,7 @@ class _LoginPageState extends State<LoginPage> {
                 decoration: const InputDecoration(labelText: 'Password'),
                 textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.visiblePassword,
+                obscureText: true,
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a password' : null,
                 onSaved: (v) => _formData['password'] = v?.trim(),
                 maxLength: 30,

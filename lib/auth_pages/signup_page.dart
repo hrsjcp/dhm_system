@@ -103,6 +103,7 @@ class _SignupPageState extends State<SignupPage> {
                 decoration: const InputDecoration(labelText: 'Password'),
                 textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.visiblePassword,
+                obscureText: true,
                 validator: (v) => (v == null || v.trim().isEmpty)
                     ? 'Please enter a password'
                     : null,
