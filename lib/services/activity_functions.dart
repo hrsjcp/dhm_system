@@ -3,8 +3,9 @@
 import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:intl/intl.dart';
 
+final ActivityDBHandler activityDBHandler = ActivityDBHandler();
+
 void addActivityIntoDatabase(String heading, String description) async {
-  final ActivityDBHandler activityDBHandler = ActivityDBHandler();
   
   await activityDBHandler.insertActivity({
     'heading': heading,

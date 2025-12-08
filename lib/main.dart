@@ -68,6 +68,41 @@ class _MyHomePageState extends State<MyHomePage> {
     await LogoutUser();
     authController.logout();
     addActivityIntoDatabase("Logout", "You have logged out!");
+    showCustomToast(context, "Logged out successfully.");
+  }
+
+  Future<void> _showLogoutConfirmationDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Logout', style: TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold),),
+          content: const SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Text('Are you sure you want to logout?'),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Logout', style: TextStyle(color: Colors.red),),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                logoutUser();
+              },
+            ),
+            TextButton(
+              child: const Text('Close'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -210,8 +245,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 // tileColor: Colors.red,
                 title: Text("Logout"),
                 onTap: () => {
-                  logoutUser(),
-                  showCustomToast(context, "Logged out successfully.")
+                  _showLogoutConfirmationDialog()
                 },
               ),
             Divider(),
