@@ -73,21 +73,18 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
     setState(() {
       whatsappInvalidMessage = "";
     });
-    String whatsappMessageEncoded = Uri.encodeComponent(whatsappMessage);
-    String whatsappUrl = "https://wa.me/$whatsappNumber?text=$whatsappMessageEncoded";
-    print("WhatsApp URL: $whatsappUrl");
-    // _launchURL(whatsappUrl);
+    _launchURL();
   }
 
-  Future<void> _launchURL(String urlString) async {
-    final Uri uri = Uri.parse(urlString);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication, // Opens in external browser
-      );
-    } else {
-      throw 'Could not launch $urlString';
+  Future<void> _launchURL() async {
+    final Uri url = Uri.parse(
+      "https://wa.me/${whatsappNumber.trim()}?text=${Uri.encodeComponent(whatsappMessage.trim())}",
+    );
+    if (!await launchUrl(
+      url,
+      mode: LaunchMode.externalApplication,
+    )) {
+      throw 'Could not launch $url';
     }
   }
 
@@ -184,6 +181,21 @@ class _MessageMethodPageState extends State<MessageMethodPage> {
                   ),
                 ],
               ),
+              if(lightLocation)
+                Card(
+                  margin: const EdgeInsets.only(top: 12, bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      "Location permission must be granted to use this feature.",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.red,
+                      ),
+                    ),
+                  ),
+                ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
