@@ -27,6 +27,12 @@ class _ProfilePageState extends State<ProfilePage> {
   List<Map<String, dynamic>> configurationData = [];
   Map<String, dynamic> userData = {};
   bool isEditing = false;
+  TextEditingController nameController = TextEditingController(text: "");
+  TextEditingController roleController = TextEditingController(text: "");
+  TextEditingController descriptionController = TextEditingController(text: "");
+  TextEditingController emailController = TextEditingController(text: "");
+  TextEditingController phoneController = TextEditingController(text: "");
+  TextEditingController addressController = TextEditingController(text: "");
 
   void loadInitialData() async {
     List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
@@ -34,6 +40,12 @@ class _ProfilePageState extends State<ProfilePage> {
       final allUsers = await authDBHandler.getAllData();
       setState(() {
         userData = allUsers.isNotEmpty ? allUsers[0] : <String, dynamic>{};
+        nameController.text = userData['name'] ?? "";
+        roleController.text = userData['role'] ?? "";
+        descriptionController.text = userData['short_description'] ?? "";
+        emailController.text = userData['email'] ?? "";
+        phoneController.text = userData['phone'] ?? "";
+        addressController.text = userData['address'] ?? "";
       });
     }
     if (configureData.isNotEmpty) {
@@ -51,12 +63,15 @@ class _ProfilePageState extends State<ProfilePage> {
 
   void editUser() {
     if(isEditing) {
-      showCustomToast(context, "User information updated successfully.");
-      addActivityIntoDatabase("Profile Update", "You have updated your profile information.");
+      _showSaveProfileConfirmationDialog();
+      setState(() {
+        isEditing = isEditing;
+      });
+    } else {
+      setState(() {
+        isEditing = !isEditing;
+      });
     }
-    setState(() {
-      isEditing = !isEditing;
-    });
   }
 
   void logoutUser() async {
@@ -68,6 +83,25 @@ class _ProfilePageState extends State<ProfilePage> {
     });
     addActivityIntoDatabase("Logout", "You have logged out!");
     showCustomToast(context, "Logged out successfully.");
+  }
+  void updateUserProfile() async {
+    
+    Map<String, dynamic> updatedData = {
+      'name': nameController.text,
+      'role': roleController.text,
+      'short_description': descriptionController.text,
+      'email': emailController.text,
+      'phone': phoneController.text,
+      'address': addressController.text,
+    };
+    await authDBHandler.updateData(userData['id'], updatedData);
+
+    showCustomToast(context, "User information updated successfully.");
+    addActivityIntoDatabase("Profile Update", "You have updated your profile information.");
+    loadInitialData();
+    setState(() {
+      isEditing = false;
+    });
   }
 
   void removeUserData() async {
@@ -156,6 +190,44 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Future<void> _showSaveProfileConfirmationDialog() async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false, // user must tap button!
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Update Profile', style: TextStyle(color: Colors.blue, fontSize: 18, fontWeight: FontWeight.bold),),
+          content: const SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Text('Are you sure you want to update the details?'),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Update', style: TextStyle(color: Colors.blue),),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                updateUserProfile();
+              },
+            ),
+            TextButton(
+              child: const Text('Close'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                loadInitialData();
+                setState(() {
+                  isEditing = false;
+                });
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -176,9 +248,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    isEditing ? TextField(decoration: InputDecoration(labelText: "Name"),) : Text(userData['name'] ?? 'Default User', style: Theme.of(context).textTheme.titleLarge),
+                    isEditing ? TextField(decoration: InputDecoration(labelText: "Name"), controller: nameController) : Text(userData['name'] ?? 'Default User', style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 4),
-                    isEditing ? TextField(decoration: InputDecoration(labelText: "Role"),) : Text(
+                    isEditing ? TextField(decoration: InputDecoration(labelText: "Role"), controller: roleController,) : Text(
                       userData['role'] ?? 'No role specified',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey),
                     ),
@@ -224,7 +296,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           const SizedBox(height: 13),
           // Text('Aboutrox(height: 8),
-          isEditing ? TextField(decoration: InputDecoration(labelText: "Short Description"),) : Text(userData['short_description'] ?? 'This is a default short description about the user. It can be updated later.',),
+          isEditing ? TextField(decoration: InputDecoration(labelText: "Short Description"), controller: descriptionController,) : Text(userData['short_description'] ?? 'This is a default short description about the user. It can be updated later.',),
           const SizedBox(height: 13),
           Card(
             child: Column(
@@ -232,19 +304,19 @@ class _ProfilePageState extends State<ProfilePage> {
                 ListTile(
                   leading: Icon(Icons.email),
                   title: isEditing ? null : Text('Email'),
-                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Email"),) : Text(userData['email'] ?? 'Email not available'),
+                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Email"), controller: emailController, enabled: false,) : Text(userData['email'] ?? 'Email not available'),
                 ),
                 Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.phone),
                   title: isEditing ? null : Text('Phone'),
-                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Phone"),) : Text(userData['phone'] ?? 'Phone not available'),
+                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Phone"), controller: phoneController,) : Text(userData['phone'] ?? 'Phone not available'),
                 ),
                 Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.location_on),
                   title: isEditing ? null : Text('Address'),
-                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Address"),) : Text(userData['address'] ?? 'Address not available'),
+                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Address"), controller: addressController,) : Text(userData['address'] ?? 'Address not available'),
                 ),
               ],
             ),
