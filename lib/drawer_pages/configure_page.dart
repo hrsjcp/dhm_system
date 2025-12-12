@@ -1,7 +1,6 @@
 import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/services/activity_functions.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../database/ConfigureDB.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 
@@ -27,7 +26,6 @@ class _ConfigurePageState extends State<ConfigurePage> {
 
   void loadInitialData() async {
     List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
-
     if (configureData.isNotEmpty || configureData != []) {
       setState(() {
         configurationData = configureData;

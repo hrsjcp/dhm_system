@@ -52,6 +52,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final AuthController authController = Get.find<AuthController>();
   final ActivityDBHandler activityDBHandler = ActivityDBHandler();
   int _counter = 0;
+  int _selectedIndex = 0;
 
   void _incrementCounter() {
     setState(() {
@@ -105,6 +106,40 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  static const TextStyle optionStyle = TextStyle(fontSize: 30, fontWeight: FontWeight.bold);
+  static const List<Widget> _widgetOptions = <Widget>[
+    Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.home, size: 100, color: Colors.grey),
+        SizedBox(height: 20),
+        Text('Home Page Coming Soon!', style: TextStyle(fontSize: 24, color: Colors.grey)),
+      ],
+    ),
+    Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.help, size: 100, color: Colors.grey),
+        SizedBox(height: 20),
+        Text('Help Page Coming Soon!', style: TextStyle(fontSize: 24, color: Colors.grey)),
+      ],
+    ),
+    Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.info, size: 100, color: Colors.grey),
+        SizedBox(height: 20),
+        Text('About Page Coming Soon!', style: TextStyle(fontSize: 24, color: Colors.grey)),
+      ],
+    ),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -118,10 +153,7 @@ class _MyHomePageState extends State<MyHomePage> {
           children: <Widget>[
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-              child: Obx(() => Text(
-                authController.isLoggedIn.value ? "User Logged In" : "User Not Logged In",
-                textAlign: TextAlign.center,
-              ),),
+              child: Obx(() => _widgetOptions.elementAt(_selectedIndex)),
             ),
             Text(
               '$_counter',
@@ -280,6 +312,16 @@ class _MyHomePageState extends State<MyHomePage> {
           ],
         ),
       ),),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.help), label: 'Help'),
+          BottomNavigationBarItem(icon: Icon(Icons.info), label: 'About'),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.deepPurple,
+        onTap: _onItemTapped,
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: _incrementCounter,
         tooltip: 'Increment',
