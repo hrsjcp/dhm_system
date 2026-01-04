@@ -78,17 +78,22 @@ class _MyHomePageState extends State<MyHomePage> {
       barrierDismissible: false, // user must tap button!
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Logout', style: TextStyle(color: Colors.red, fontSize: 18, fontWeight: FontWeight.bold),),
+          title: const Text(
+            'Logout',
+            style: TextStyle(
+              color: Colors.red,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           content: const SingleChildScrollView(
             child: ListBody(
-              children: <Widget>[
-                Text('Are you sure you want to logout?'),
-              ],
+              children: <Widget>[Text('Are you sure you want to logout?')],
             ),
           ),
           actions: <Widget>[
             TextButton(
-              child: const Text('Logout', style: TextStyle(color: Colors.red),),
+              child: const Text('Logout', style: TextStyle(color: Colors.red)),
               onPressed: () async {
                 Navigator.of(context).pop();
                 logoutUser();
@@ -106,30 +111,116 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  static const TextStyle optionStyle = TextStyle(fontSize: 30, fontWeight: FontWeight.bold);
+  static const TextStyle optionStyle = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.bold,
+  );
   static const List<Widget> _widgetOptions = <Widget>[
     Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Icon(Icons.home, size: 100, color: Colors.grey),
+        Icon(Icons.home, size: 60, color: Colors.grey),
         SizedBox(height: 20),
-        Text('Home Page Coming Soon!', style: TextStyle(fontSize: 24, color: Colors.grey)),
+        
       ],
     ),
     Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Icon(Icons.help, size: 100, color: Colors.grey),
-        SizedBox(height: 20),
-        Text('Help Page Coming Soon!', style: TextStyle(fontSize: 24, color: Colors.grey)),
+        Icon(Icons.help, size: 60, color: Colors.grey),
+        SizedBox(height: 10),
+        Text(
+          'Getting Started',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(height: 8),
+        Text(
+          '1. Create an account or log in to access all features.\n2. Navigate through the drawer menu to explore different sections.\n3. Check Activity page to view your action history.',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'Features',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(height: 8),
+        Text(
+          '• Profile: Manage your personal information\n• Configure: Adjust application settings\n• Activity: Track your activities and history\n• Message Methods: Access messaging options',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'FAQs',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(height: 8),
+        Text(
+          'Q: How do I reset my password?\nA: Go to Profile settings and select Change Password.\n\nQ: How do I view my activity?\nA: Navigate to Activity from the drawer menu.',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'Support',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(height: 8),
+        Text(
+          'For assistance, contact support@hrsjp.com or call +91 99786 31123',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
       ],
     ),
     Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Icon(Icons.info, size: 100, color: Colors.grey),
+        Icon(Icons.info, size: 60, color: Colors.grey),
         SizedBox(height: 20),
-        Text('About Page Coming Soon!', style: TextStyle(fontSize: 24, color: Colors.grey)),
+        Text(
+          'About DH Message System',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'Application',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        Text(
+          'DH Message System is a comprehensive messaging platform designed to streamline communication and activity tracking.',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'Parent Company',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        Text('HRSJP', style: TextStyle(fontSize: 14, color: Colors.grey)),
+        SizedBox(height: 16),
+        Text(
+          'Contact Details',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        Text(
+          'Email: support@hrsjp.com',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        Text(
+          'Phone: +91 99786 31123',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'Address',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        Text(
+          '123, Pragya Tower\nGift City, 378474\nGJ INDIA',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'Version 1.0.0',
+          style: TextStyle(fontSize: 12, color: Colors.grey),
+        ),
       ],
     ),
   ];
@@ -147,65 +238,79 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: Center(
+      body: SingleChildScrollView(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: <Widget>[
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-              child: Obx(() => _widgetOptions.elementAt(_selectedIndex)),
-            ),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+              child: _widgetOptions.elementAt(_selectedIndex),
             ),
           ],
         ),
       ),
-      drawer: Obx(() => Drawer(
+      drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            UserAccountsDrawerHeader(
-              decoration: BoxDecoration(color: Colors.deepPurple),
-              accountName: authController.isLoggedIn.value ? Text("HRS User") : Text("Guest User"),
-              accountEmail: authController.isLoggedIn.value ? Text("hrspatel@gmail.com") : Text("Email not available"),
-              currentAccountPicture: CircleAvatar(
-                backgroundColor: Colors.white,
-                child: Icon(Icons.person, size: 40, color: Colors.deepPurple),
+            Obx(
+              () => UserAccountsDrawerHeader(
+                decoration: BoxDecoration(color: Colors.deepPurple),
+                accountName: authController.isLoggedIn.value
+                    ? Text("HRS User")
+                    : Text("Guest User"),
+                accountEmail: authController.isLoggedIn.value
+                    ? Text("hrspatel@gmail.com")
+                    : Text("Email not available"),
+                currentAccountPicture: CircleAvatar(
+                  backgroundColor: Colors.white,
+                  child: Icon(Icons.person, size: 40, color: Colors.deepPurple),
+                ),
               ),
             ),
             ListTile(
               leading: Icon(Icons.person),
               title: Text("Profile"),
               onTap: () => {
-                if(authController.isLoggedIn.value) {
-                  navigateTo(context, ProfilePage())
-                } else {
-                  showCustomToast(context, "Please log in to access profile page.")
-                }
+                if (authController.isLoggedIn.value)
+                  {navigateTo(context, ProfilePage())}
+                else
+                  {
+                    showCustomToast(
+                      context,
+                      "Please log in to access profile page.",
+                    ),
+                  },
               },
             ),
             ListTile(
               leading: Icon(Icons.settings),
               title: Text("Configure"),
               onTap: () => {
-                if(authController.isLoggedIn.value) {
-                  navigateTo(context, ConfigurePage())
-                } else {
-                  showCustomToast(context, "Please log in to access configuration settings.")
-                }
+                if (authController.isLoggedIn.value)
+                  {navigateTo(context, ConfigurePage())}
+                else
+                  {
+                    showCustomToast(
+                      context,
+                      "Please log in to access configuration settings.",
+                    ),
+                  },
               },
             ),
             ListTile(
               leading: Icon(Icons.local_activity),
               title: Text("Activity"),
               onTap: () => {
-                if(authController.isLoggedIn.value) {
-                  navigateTo(context, ActivityPage())
-                } else {
-                  showCustomToast(context, "Please log in to access activity page.")
-                }
+                if (authController.isLoggedIn.value)
+                  {navigateTo(context, ActivityPage())}
+                else
+                  {
+                    showCustomToast(
+                      context,
+                      "Please log in to access activity page.",
+                    ),
+                  },
               },
             ),
             Divider(),
@@ -213,11 +318,15 @@ class _MyHomePageState extends State<MyHomePage> {
               leading: Icon(Icons.message),
               title: Text("Message Methods"),
               onTap: () => {
-                if(authController.isLoggedIn.value) {
-                  navigateTo(context, MessageMethodPage())
-                } else {
-                  showCustomToast(context, "Please log in to access Message Methods page.")
-                }
+                if (authController.isLoggedIn.value)
+                  {navigateTo(context, MessageMethodPage())}
+                else
+                  {
+                    showCustomToast(
+                      context,
+                      "Please log in to access Message Methods page.",
+                    ),
+                  },
               },
             ),
             ListTile(
@@ -225,72 +334,75 @@ class _MyHomePageState extends State<MyHomePage> {
               title: Text("Screen State"),
               onTap: () => {
                 // if(authController.isLoggedIn.value) {
-                  navigateTo(context, ScreenStatePage())
+                navigateTo(context, ScreenStatePage()),
                 // } else {
                 //   showCustomToast(context, "Please log in to access Message Methods page.")
                 // }
               },
             ),
             Divider(),
-            if(!authController.isLoggedIn.value)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => { navigateTo(context, LoginPage()) },
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            "Login",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600
+            Obx(
+              () => authController.isLoggedIn.value
+                  ? SizedBox.shrink()
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => {navigateTo(context, LoginPage())},
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                "Login",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => { navigateTo(context, SignupPage()) },
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            "Sign up",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => {navigateTo(context, SignupPage())},
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                "Sign up",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                    Divider(),
-                ],
-              ),
-            if(authController.isLoggedIn.value)
-              ListTile(
-                leading: Icon(Icons.logout),
-                // tileColor: Colors.red,
-                title: Text("Logout"),
-                onTap: () => {
-                  _showLogoutConfirmationDialog()
-                },
-              ),
+            ),
+            Obx(
+              () => authController.isLoggedIn.value
+                  ? ListTile(
+                      leading: Icon(Icons.logout),
+                      // tileColor: Colors.red,
+                      title: Text("Logout"),
+                      onTap: () => {_showLogoutConfirmationDialog()},
+                    )
+                  : SizedBox.shrink(),
+            ),
             Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16.0),
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Row(
+              child: Align(
+                alignment: Alignment.center,
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                    'Developed by ',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                      'Developed by ',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     InkWell(
                       onTap: () async {
@@ -299,9 +411,9 @@ class _MyHomePageState extends State<MyHomePage> {
                       child: Text(
                         'HRSJP',
                         style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.blue,
-                        fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                          color: Colors.blue,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -311,7 +423,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
           ],
         ),
-      ),),
+      ),
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
