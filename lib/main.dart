@@ -254,10 +254,14 @@ class _MyHomePageState extends State<MyHomePage> {
               () => UserAccountsDrawerHeader(
                 decoration: BoxDecoration(color: Colors.deepPurple),
                 accountName: authController.isLoggedIn.value
-                    ? Text("HRS User")
+                    ? Text(authController.userName.value.isNotEmpty 
+                        ? authController.userName.value 
+                        : "User")
                     : Text("Guest User"),
                 accountEmail: authController.isLoggedIn.value
-                    ? Text("hrspatel@gmail.com")
+                    ? Text(authController.userEmail.value.isNotEmpty 
+                        ? authController.userEmail.value 
+                        : "Email not available")
                     : Text("Email not available"),
                 currentAccountPicture: CircleAvatar(
                   backgroundColor: Colors.white,

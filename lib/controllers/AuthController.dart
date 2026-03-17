@@ -1,10 +1,13 @@
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dhm_system/database/AuthDB.dart';
 
 class AuthController extends GetxController {
   final isLoggedIn = false.obs;
   final userId = RxnInt();
   final isLoading = true.obs;
+  final userName = ''.obs;
+  final userEmail = ''.obs;
 
   @override
   void onInit() {
@@ -16,6 +19,11 @@ class AuthController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     isLoggedIn.value = prefs.getBool('isLoggedIn') ?? false;
     userId.value = prefs.getInt('userId');
+    
+    if (isLoggedIn.value && userId.value != null) {
+      await _loadUserDetails(userId.value!);
+    }
+    
     isLoading.value = false;
   }
 
@@ -26,6 +34,8 @@ class AuthController extends GetxController {
 
     userId.value = uid;
     isLoggedIn.value = true;
+    
+    await _loadUserDetails(uid);
   }
 
   Future<void> logout() async {
@@ -34,5 +44,24 @@ class AuthController extends GetxController {
 
     userId.value = null;
     isLoggedIn.value = false;
+    userName.value = '';
+    userEmail.value = '';
+  }
+
+  Future<void> _loadUserDetails(int userId) async {
+    try {
+      final authDBHandler = AuthDBHandler();
+      final userData = await authDBHandler.getAllData();
+      
+      if (userData.isNotEmpty) {
+        final user = userData.firstWhere((user) => user['id'] == userId, orElse: () => {});
+        if (user.isNotEmpty) {
+          userName.value = user['name'] ?? '';
+          userEmail.value = user['email'] ?? '';
+        }
+      }
+    } catch (e) {
+      print('Error loading user details: $e');
+    }
   }
 }

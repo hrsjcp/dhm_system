@@ -16,7 +16,7 @@ class AuthGate extends StatelessWidget {
       }
 
       return auth.isLoggedIn.value
-          ? HomePage(userId: auth.userId.value!)
+          ? HomePage()
           : LoginPage();
     });
   }
