@@ -3,6 +3,7 @@
 import 'package:dhm_system/auth_pages/signup_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
+import 'package:dhm_system/drawer_pages/home_page.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/services/activity_functions.dart';
@@ -34,9 +35,11 @@ class _LoginPageState extends State<LoginPage> {
       _formKey.currentState!.save();
       try {
         final user = await authDBHandler.loginUser(_formData['email']!, _formData['password']!);
-
-        if(user) {
-          authController.login();
+        print(user);
+        if(user != null) {
+          final userId = user['id'] as int; // or fetch the user ID from database based on email
+          authController.login(userId);
+          Get.offAll(() => HomePage());
           addActivityIntoDatabase("Logged In", "You have loggedIn into your account!");
           showCustomToast(context, "Login successful. Welcome!");
         } else {

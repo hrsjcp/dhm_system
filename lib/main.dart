@@ -16,14 +16,12 @@ import 'package:get/get.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final loggedInUser = await GetLoggedInUser();
-  Get.put(AuthController());
-  runApp(MyApp(isLoggedIn: loggedInUser != null));
+  Get.put(AuthController(), permanent: true);
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.isLoggedIn});
-  final bool isLoggedIn;
+  const MyApp({super.key});
 
   // This widget is the root of your application.
   @override
@@ -33,16 +31,15 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: MyHomePage(title: 'DH Message System', isLoggedIn: isLoggedIn),
+      home: MyHomePage(title: 'DH Message System'),
       // debugShowCheckedModeBanner: false,
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title, required this.isLoggedIn});
+  const MyHomePage({super.key, required this.title});
   final String title;
-  final bool isLoggedIn;
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
