@@ -75,13 +75,13 @@ class AuthDBHandler {
     return results.isNotEmpty ? results.first : null;
   }
 
-  Future<bool> loginUser(String email, String password) async {
+  Future<Map<String, dynamic>?> loginUser(String email, String password) async {
     final user = await getUserByEmailAndPassword(email, password);
     if (user != null) {
       await SaveLogin(email);
-      return true;
+      return user;
     } else {
-      return false;
+      return null;
     }
   }
   
