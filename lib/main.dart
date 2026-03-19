@@ -13,11 +13,13 @@ import 'drawer_pages/configure_page.dart';
 import 'drawer_pages/profile_page.dart';
 import 'auth_pages/signup_page.dart';
 import 'package:get/get.dart';
+import 'theme/app_theme.dart';
+import 'theme/animated_splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Get.put(AuthController(), permanent: true);
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -27,12 +29,13 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'DH Message',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      title: 'DHM System',
+      theme: AppTheme.lightTheme,
+      home: AnimatedSplashScreen(
+        nextScreen: const MyHomePage(title: 'DHM System'),
+        duration: Duration(seconds: 2),
       ),
-      home: MyHomePage(title: 'DH Message System'),
-      // debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: false,
     );
   }
 }
