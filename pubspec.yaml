@@ -39,6 +39,7 @@ dependencies:
   intl: ^0.20.2
   shared_preferences: ^2.5.4
   get: ^4.6.6
+  provider: ^6.1.2
   another_flushbar: ^1.12.32
   url_launcher: ^6.3.2
   sms_sender: ^1.0.5

@@ -202,6 +202,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                 SizedBox(height: 10),
                 TextField(
                   enabled: isFieldEnabled,
+                  keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: "Recipient Number",
                     border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
@@ -211,6 +212,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                 SizedBox(height: 10),
                 TextField(
                   enabled: isFieldEnabled,
+                  keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: "DH Message Time Interval (In hours)",
                     border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
@@ -220,6 +222,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                 SizedBox(height: 10),
                 TextField(
                   enabled: isFieldEnabled,
+                  keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: "Re Reminder Time Interval (In minutes)",
                     border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),

@@ -8,6 +8,7 @@ import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/services/activity_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'drawer_pages/activity_page.dart';
 import 'drawer_pages/configure_page.dart';
 import 'drawer_pages/profile_page.dart';
@@ -15,6 +16,7 @@ import 'auth_pages/signup_page.dart';
 import 'package:get/get.dart';
 import 'theme/app_theme.dart';
 import 'theme/animated_splash_screen.dart';
+import 'theme/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,14 +30,21 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'DHM System',
-      theme: AppTheme.lightTheme,
-      home: AnimatedSplashScreen(
-        nextScreen: const MyHomePage(title: 'DHM System'),
-        duration: Duration(seconds: 2),
+    return ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, child) {
+          return MaterialApp(
+            title: 'DHM System',
+            theme: themeProvider.currentTheme,
+            home: AnimatedSplashScreen(
+              nextScreen: const MyHomePage(title: 'DHM System'),
+              duration: Duration(seconds: 2),
+            ),
+            debugShowCheckedModeBanner: false,
+          );
+        },
       ),
-      debugShowCheckedModeBanner: false,
     );
   }
 }
@@ -233,10 +242,37 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  themeProvider.isDarkMode ? Icons.wb_sunny : Icons.nightlight_round,
+                  color: themeProvider.isDarkMode ? Colors.yellow : Colors.white,
+                  size: 20,
+                ),
+                Switch(
+                  value: themeProvider.isDarkMode,
+                  onChanged: (bool value) {
+                    themeProvider.toggleTheme();
+                  },
+                  activeColor: Colors.yellow,
+                  inactiveThumbColor: Colors.white,
+                  activeTrackColor: Colors.grey[700],
+                  inactiveTrackColor: Colors.grey[300],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
