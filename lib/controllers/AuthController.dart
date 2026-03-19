@@ -46,6 +46,9 @@ class AuthController extends GetxController {
     isLoggedIn.value = false;
     userName.value = '';
     userEmail.value = '';
+    
+    // Force refresh of any reactive widgets
+    update();
   }
 
   Future<void> _loadUserDetails(int userId) async {

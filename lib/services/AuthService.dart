@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:dhm_system/database/ConfigureDB.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
+import 'package:get/get.dart';
 
 Future<void> SaveLogin(String email) async {
   final prefs = await SharedPreferences.getInstance();
@@ -23,23 +24,12 @@ void removeUserAccountPermanently() async {
   final ConfigureDBHandler configureDBHandler = ConfigureDBHandler();
   final AuthDBHandler authDBHandler = AuthDBHandler();
   final ActivityDBHandler activityDBHandler = ActivityDBHandler();
-  final authController = AuthController();
-
-  // List<Map<String, dynamic>> configureData = await configureDBHandler.getAllData();
-  // List<Map<String, dynamic>> activityData = await activityDBHandler.getAllData();
-  // List<Map<String, dynamic>> userData = await authDBHandler.getAllData();
-
-  print("BEFORE: ${await configureDBHandler.getAllData()}");
-  print("BEFORE: ${await activityDBHandler.getAllData()}");
-  print("BEFORE: ${await authDBHandler.getAllData()}");
+  final authController = Get.find<AuthController>();
+  
   await configureDBHandler.clearAllConfigureData();
   await activityDBHandler.clearAllActivityData();
   await authDBHandler.clearUserData();
-  print("AFTER: ${await configureDBHandler.getAllData()}");
-  print("AFTER: ${await activityDBHandler.getAllData()}");
-  print("AFTER: ${await authDBHandler.getAllData()}");
-
 
   await LogoutUser();
-  authController.logout();
+  await authController.logout();
 }
