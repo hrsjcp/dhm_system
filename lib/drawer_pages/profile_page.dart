@@ -310,7 +310,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ListTile(
                   leading: Icon(Icons.phone),
                   title: isEditing ? null : Text('Phone'),
-                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Phone"), controller: phoneController,) : Text(userData['phone'] ?? 'Phone not available'),
+                  subtitle: isEditing ? TextField(decoration: InputDecoration(labelText: "Phone"), controller: phoneController, keyboardType: TextInputType.number,) : Text(userData['phone'] ?? 'Phone not available'),
                 ),
                 Divider(height: 1),
                 ListTile(
