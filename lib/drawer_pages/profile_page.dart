@@ -4,6 +4,7 @@ import 'package:dhm_system/auth_pages/login_page.dart';
 import 'package:dhm_system/auth_pages/signup_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
+import 'package:dhm_system/main.dart';
 import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/services/activity_functions.dart';
@@ -113,9 +114,10 @@ class _ProfilePageState extends State<ProfilePage> {
     });
     showCustomToast(context, "Your account has been removed permanently.");
     Timer(Duration(seconds: 2), () {
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => SignupPage()),
+        MaterialPageRoute(builder: (context) => MyHomePage(title: 'DHM System')),
+        (route) => false,
       );
     });
   }
