@@ -248,31 +248,6 @@ class _MyHomePageState extends State<MyHomePage> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  themeProvider.isDarkMode ? Icons.wb_sunny : Icons.nightlight_round,
-                  color: themeProvider.isDarkMode ? Colors.yellow : Colors.white,
-                  size: 20,
-                ),
-                Switch(
-                  value: themeProvider.isDarkMode,
-                  onChanged: (bool value) {
-                    themeProvider.toggleTheme();
-                  },
-                  activeColor: Colors.yellow,
-                  inactiveThumbColor: Colors.white,
-                  activeTrackColor: Colors.grey[700],
-                  inactiveTrackColor: Colors.grey[300],
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -379,6 +354,38 @@ class _MyHomePageState extends State<MyHomePage> {
                 //   showCustomToast(context, "Please log in to access Message Methods page.")
                 // }
               },
+            ),
+            Divider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        themeProvider.isDarkMode ? Icons.nightlight_round : Icons.wb_sunny,
+                        color: themeProvider.isDarkMode ? Colors.yellow : Colors.orange,
+                      ),
+                      SizedBox(width: 12),
+                      Text(
+                        "Dark Mode",
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ],
+                  ),
+                  Switch(
+                    value: themeProvider.isDarkMode,
+                    onChanged: (bool value) {
+                      themeProvider.toggleTheme();
+                    },
+                    activeColor: Colors.yellow,
+                    inactiveThumbColor: Colors.grey,
+                    activeTrackColor: Colors.yellow.withOpacity(0.5),
+                    inactiveTrackColor: Colors.grey.withOpacity(0.5),
+                  ),
+                ],
+              ),
             ),
             Divider(),
             Obx(
