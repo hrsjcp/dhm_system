@@ -329,33 +329,6 @@ class _MyHomePageState extends State<MyHomePage> {
               },
             ),
             Divider(),
-            ListTile(
-              leading: Icon(Icons.message),
-              title: Text("Message Methods"),
-              onTap: () => {
-                if (authController.isLoggedIn.value)
-                  {navigateTo(context, MessageMethodPage())}
-                else
-                  {
-                    showCustomToast(
-                      context,
-                      "Please log in to access Message Methods page.",
-                    ),
-                  },
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.event_repeat),
-              title: Text("Screen State"),
-              onTap: () => {
-                // if(authController.isLoggedIn.value) {
-                navigateTo(context, ScreenStatePage()),
-                // } else {
-                //   showCustomToast(context, "Please log in to access Message Methods page.")
-                // }
-              },
-            ),
-            Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: Row(
@@ -386,6 +359,33 @@ class _MyHomePageState extends State<MyHomePage> {
                   ),
                 ],
               ),
+            ),
+            Divider(),
+            ListTile(
+              leading: Icon(Icons.message),
+              title: Text("Message Methods"),
+              onTap: () => {
+                if (authController.isLoggedIn.value)
+                  {navigateTo(context, MessageMethodPage())}
+                else
+                  {
+                    showCustomToast(
+                      context,
+                      "Please log in to access Message Methods page.",
+                    ),
+                  },
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.event_repeat),
+              title: Text("Screen State"),
+              onTap: () => {
+                // if(authController.isLoggedIn.value) {
+                navigateTo(context, ScreenStatePage()),
+                // } else {
+                //   showCustomToast(context, "Please log in to access Message Methods page.")
+                // }
+              },
             ),
             Divider(),
             Obx(

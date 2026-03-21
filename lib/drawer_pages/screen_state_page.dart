@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:dhm_system/controllers/AuthController.dart';
+import 'package:dhm_system/database/ConfigureDB.dart';
 import 'package:dhm_system/services/sms_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:screen_state/screen_state.dart';
 
 
@@ -17,11 +20,13 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
   final _screenStateStream = Screen();
   StreamSubscription<ScreenStateEvent>? _subscription;
   Timer? _inactivityTimer;
+  bool _isProcessStarted = false;
+  final AuthController _authController = Get.find<AuthController>();
+  final ConfigureDBHandler _configureDBHandler = ConfigureDBHandler();
 
   @override
   void initState() {
     super.initState();
-    _startListening();
   }
 
   void _startListening() {
@@ -44,10 +49,67 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
     }
   }
 
-  void _startInactivityTimer() {
+  void _stopListening() {
+    _subscription?.cancel();
+    _subscription = null;
+    _cancelInactivityTimer();
+    setState(() {
+      _latestEvent = null;
+    });
+  }
+
+  void _toggleProcess() {
+    if (_isProcessStarted) {
+      _stopListening();
+      setState(() {
+        _isProcessStarted = false;
+      });
+    } else {
+      if (_authController.isLoggedIn.value) {
+        _startListening();
+        setState(() {
+          _isProcessStarted = true;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Screen tracking started'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Please login to start tracking'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  void _startInactivityTimer() async {
     _inactivityTimer?.cancel();
-    _inactivityTimer = Timer(Duration(seconds: 10), () {
-      print("No activity for 10 seconds, sending SMS...");
+    
+    // Get configured time interval from database
+    List<Map<String, dynamic>> configurationData = await _configureDBHandler.getAllData();
+    
+    int timerSeconds = 10; // Default fallback
+    
+    if (configurationData.isNotEmpty) {
+      // Find the minimum messageTime among all configured contacts
+      int minHours = configurationData
+          .map((contact) => int.tryParse(contact['messageTime']?.toString() ?? '1') ?? 1)
+          .reduce((a, b) => a < b ? a : b);
+      
+      // Convert hours to seconds
+      timerSeconds = minHours;
+      print("Using configured time interval: $minHours hours ($timerSeconds seconds)");
+    } else {
+      print("No contacts configured, using default 10 seconds");
+    }
+    
+    _inactivityTimer = Timer(Duration(seconds: timerSeconds), () {
+      print("No activity for $timerSeconds seconds, sending SMS...");
       _sendSms();
     });
   }
@@ -78,11 +140,87 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
         title: Text("Screen State"),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Latest screen state: $_latestEvent'),
+            Obx(() => Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Row(
+                  children: [
+                    Icon(
+                      _authController.isLoggedIn.value ? Icons.check_circle : Icons.cancel,
+                      color: _authController.isLoggedIn.value ? Colors.green : Colors.red,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      _authController.isLoggedIn.value ? 'Logged in' : 'Not logged in',
+                      style: TextStyle(
+                        color: _authController.isLoggedIn.value ? Colors.green : Colors.red,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )),
+            SizedBox(height: 16),
+            Card(
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    Icon(
+                      _isProcessStarted ? Icons.track_changes : Icons.track_changes_outlined,
+                      size: 48,
+                      color: _isProcessStarted ? Colors.green : Colors.grey,
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      'Screen Tracking',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      _isProcessStarted ? 'Active' : 'Inactive',
+                      style: TextStyle(
+                        color: _isProcessStarted ? Colors.green : Colors.grey,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: _toggleProcess,
+              icon: Icon(_isProcessStarted ? Icons.stop : Icons.play_arrow),
+              label: Text(_isProcessStarted ? 'Stop Process' : 'Start Process'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _isProcessStarted ? Colors.red : Colors.green,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(vertical: 16),
+                textStyle: TextStyle(fontSize: 18),
+              ),
+            ),
+            SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text('Latest screen state: ${_latestEvent ?? "No events"}'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
