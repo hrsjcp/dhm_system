@@ -266,21 +266,184 @@ class _MyHomePageState extends State<MyHomePage> {
           padding: EdgeInsets.zero,
           children: [
             Obx(
-              () => UserAccountsDrawerHeader(
-                decoration: BoxDecoration(color: Colors.deepPurple),
-                accountName: authController.isLoggedIn.value
-                    ? Text(authController.userName.value.isNotEmpty 
-                        ? authController.userName.value 
-                        : "User")
-                    : Text("Guest User"),
-                accountEmail: authController.isLoggedIn.value
-                    ? Text(authController.userEmail.value.isNotEmpty 
-                        ? authController.userEmail.value 
-                        : "Email not available")
-                    : Text("Email not available"),
-                currentAccountPicture: CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: Icon(Icons.person, size: 40, color: Colors.deepPurple),
+              () => Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.deepPurple,
+                      Colors.deepPurple.shade700,
+                    ],
+                  ),
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Stack(
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    if (authController.isLoggedIn.value) {
+                                      Navigator.pop(context);
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => ProfilePage(),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  child: CircleAvatar(
+                                    radius: 35,
+                                    backgroundColor: Colors.white,
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 40,
+                                      color: Colors.deepPurple,
+                                    ),
+                                  ),
+                                ),
+                                if (authController.isLoggedIn.value)
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: Container(
+                                      width: 16,
+                                      height: 16,
+                                      decoration: BoxDecoration(
+                                        color: Colors.green,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    authController.isLoggedIn.value
+                                        ? (authController.userName.value.isNotEmpty
+                                            ? authController.userName.value
+                                            : "User")
+                                        : "Guest User",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    authController.isLoggedIn.value
+                                        ? (authController.userEmail.value.isNotEmpty
+                                            ? authController.userEmail.value
+                                            : "Email not available")
+                                        : "Tap to login",
+                                    style: TextStyle(
+                                      color: Colors.white.withOpacity(0.9),
+                                      fontSize: 14,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (authController.isLoggedIn.value)
+                              IconButton(
+                                icon: Icon(
+                                  Icons.logout,
+                                  color: Colors.red,
+                                  size: 20,
+                                ),
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  _showLogoutConfirmationDialog();
+                                },
+                              ),
+                          ],
+                        ),
+                        if (!authController.isLoggedIn.value) ...[
+                          SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => LoginPage(),
+                                      ),
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    foregroundColor: Colors.deepPurple,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    padding: EdgeInsets.symmetric(vertical: 12),
+                                  ),
+                                  child: Text(
+                                    "Login",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => SignupPage(),
+                                      ),
+                                    );
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    side: BorderSide(color: Colors.white),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    padding: EdgeInsets.symmetric(vertical: 12),
+                                  ),
+                                  child: Text(
+                                    "Sign Up",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -379,68 +542,72 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
             ListTile(
               leading: Icon(Icons.event_repeat),
-              title: Text("Screen State"),
+              title: Text("Screen State Settings"),
               onTap: () => {
-                // if(authController.isLoggedIn.value) {
-                navigateTo(context, ScreenStatePage()),
-                // } else {
-                //   showCustomToast(context, "Please log in to access Message Methods page.")
-                // }
+                if (authController.isLoggedIn.value)
+                  {navigateTo(context, ScreenStatePage()),}
+                else
+                  {
+                    showCustomToast(
+                      context,
+                      "Please log in to access Screen State Settings page.",
+                    ),
+                  },
               },
             ),
             Divider(),
-            Obx(
-              () => authController.isLoggedIn.value
-                  ? SizedBox.shrink()
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: InkWell(
-                            onTap: () => {navigateTo(context, LoginPage())},
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                "Login",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: InkWell(
-                            onTap: () => {navigateTo(context, SignupPage())},
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                "Sign up",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
-            Obx(
-              () => authController.isLoggedIn.value
-                  ? ListTile(
-                      leading: Icon(Icons.logout),
-                      // tileColor: Colors.red,
-                      title: Text("Logout"),
-                      onTap: () => {_showLogoutConfirmationDialog()},
-                    )
-                  : SizedBox.shrink(),
-            ),
-            Divider(),
+            // Obx(
+            //   () => authController.isLoggedIn.value
+            //       ? SizedBox.shrink()
+            //       : Row(
+            //           mainAxisAlignment: MainAxisAlignment.center,
+            //           children: [
+            //             Expanded(
+            //               child: InkWell(
+            //                 onTap: () => {navigateTo(context, LoginPage())},
+            //                 child: Padding(
+            //                   padding: const EdgeInsets.all(8.0),
+            //                   child: Text(
+            //                     "Login",
+            //                     textAlign: TextAlign.center,
+            //                     style: TextStyle(
+            //                       fontSize: 17,
+            //                       fontWeight: FontWeight.w600,
+            //                     ),
+            //                   ),
+            //                 ),
+            //               ),
+            //             ),
+            //             Expanded(
+            //               child: InkWell(
+            //                 onTap: () => {navigateTo(context, SignupPage())},
+            //                 child: Padding(
+            //                   padding: const EdgeInsets.all(8.0),
+            //                   child: Text(
+            //                     "Sign up",
+            //                     textAlign: TextAlign.center,
+            //                     style: TextStyle(
+            //                       fontSize: 17,
+            //                       fontWeight: FontWeight.w600,
+            //                     ),
+            //                   ),
+            //                 ),
+            //               ),
+            //             ),
+            //           ],
+            //         ),
+            // ),
+            // Obx(
+            //   () => authController.isLoggedIn.value
+            //       ? ListTile(
+            //           leading: Icon(Icons.logout),
+            //           // tileColor: Colors.red,
+            //           title: Text("Logout"),
+            //           onTap: () => {_showLogoutConfirmationDialog()},
+            //         )
+            //       : SizedBox.shrink(),
+            // ),
+            // Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16.0),
               child: Align(
