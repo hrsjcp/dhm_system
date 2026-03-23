@@ -6,6 +6,7 @@ import 'package:dhm_system/drawer_pages/screen_state_page.dart';
 import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/services/activity_functions.dart';
+import 'package:dhm_system/widgets/chat_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -482,9 +483,16 @@ class _MyHomePageState extends State<MyHomePage> {
         onTap: _onItemTapped,
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+        onPressed: () {
+          showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return const ChatDialog();
+            },
+          );
+        },
+        tooltip: 'AI Assistant',
+        child: const Icon(Icons.auto_awesome),
       ),
     );
   }
