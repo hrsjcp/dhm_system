@@ -9,7 +9,7 @@ import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/services/activity_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'package:sms_sender/sms_sender.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -29,6 +29,7 @@ class _LoginPageState extends State<LoginPage> {
     'email': null,
     'password': null
   };
+  final TextEditingController _phoneController = TextEditingController();
 
   Future<void> _submitForm() async {
     if (_formKey.currentState!.validate()) {
@@ -50,6 +51,95 @@ class _LoginPageState extends State<LoginPage> {
           SnackBar(content: Text('Error signing up: $e')),
         );
       }
+    }
+  }
+
+  Future<void> _showForgotCredentialDialog() async {
+    _phoneController.clear();
+    return showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Forgot Credentials'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Enter your registered contact number to receive your email and password via SMS.',
+                style: TextStyle(fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _phoneController,
+                decoration: const InputDecoration(
+                  labelText: 'Contact Number',
+                  hintText: 'Enter your phone number',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.phone,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                await _handleForgotCredential();
+              },
+              child: const Text('Send'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _handleForgotCredential() async {
+    final phone = _phoneController.text.trim();
+    
+    if (phone.isEmpty) {
+      showCustomToast(context, 'Please enter your contact number');
+      return;
+    }
+
+    try {
+      final user = await authDBHandler.getUserByPhone(phone);
+      
+      if (user != null) {
+        final email = user['email'] as String;
+        final password = user['password'] as String;
+        final message = 'Your credentials:\nEmail: $email\nPassword: $password';
+        
+        // Get available SIM cards
+        List<Map<String, dynamic>> simCards = await SmsSender.getSimCards();
+        
+        if (simCards.isNotEmpty) {
+          await SmsSender.sendSms(
+            phoneNumber: phone,
+            message: message,
+            simSlot: simCards[0]['simSlot'],
+          );
+          
+          addActivityIntoDatabase(
+            "Credentials Sent",
+            "Credentials sent to ******${phone.substring(6)}"
+          );
+          
+          Navigator.of(context).pop();
+          showCustomToast(context, 'Credentials sent to your phone number');
+        } else {
+          showCustomToast(context, 'No SIM card available');
+        }
+      } else {
+        showCustomToast(context, 'Not registered contact number');
+      }
+    } catch (e) {
+      showCustomToast(context, 'Error: $e');
     }
   }
 
@@ -94,6 +184,23 @@ class _LoginPageState extends State<LoginPage> {
                   await _submitForm();
                 },
                 child: const Text('Login'),
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.center,
+                child: InkWell(
+                  onTap: () async {
+                    await _showForgotCredentialDialog();
+                  },
+                  child: Text(
+                    'Forgot Credentials?',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.blue,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16.0),

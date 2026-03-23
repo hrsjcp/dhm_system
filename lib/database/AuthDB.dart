@@ -89,4 +89,15 @@ class AuthDBHandler {
     final db = await database;
     return await db.delete('user_data');
   }
+
+  Future<Map<String, dynamic>?> getUserByPhone(String phone) async {
+    final db = await database;
+    final List<Map<String, dynamic>> results = await db.query(
+      'user_data',
+      where: 'phone = ?',
+      whereArgs: [phone],
+      limit: 1,
+    );
+    return results.isNotEmpty ? results.first : null;
+  }
 }

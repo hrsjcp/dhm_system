@@ -3,13 +3,8 @@ import 'package:get/get.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/services/activity_functions.dart';
+import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/theme/app_theme.dart';
-import 'animated_profile_page.dart';
-import 'animated_configure_page.dart';
-import 'animated_activity_page.dart';
-import 'animated_message_methods.dart';
-import 'animated_screen_state_page.dart';
-import 'animated_home_page.dart';
 
 class AnimatedDrawer extends StatelessWidget {
   final int currentIndex;
@@ -42,7 +37,7 @@ class AnimatedDrawer extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  AppTheme.primaryColor.withOpacity(0.1),
+                  AppTheme.primaryColor.withValues(alpha: 0.1),
                   AppTheme.backgroundColor,
                 ],
                 begin: Alignment.topCenter,
@@ -419,7 +414,7 @@ class AnimatedNavigationItem extends StatelessWidget {
           leading: AnimatedContainer(
             duration: AppTheme.shortDuration,
             decoration: BoxDecoration(
-              color: isSelected ? AppTheme.primaryColor.withOpacity(0.1) : Colors.transparent,
+              color: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.1) : Colors.transparent,
               borderRadius: AppTheme.borderRadiusM,
             ),
             padding: const EdgeInsets.all(8),
@@ -450,7 +445,7 @@ class AnimatedNavigationItem extends StatelessWidget {
           onTap: onTap,
           selected: isSelected,
           selectedColor: AppTheme.primaryColor,
-          selectedTileColor: AppTheme.primaryColor.withOpacity(0.1),
+          selectedTileColor: AppTheme.primaryColor.withValues(alpha: 0.1),
         );
       },
     );
@@ -502,7 +497,7 @@ class AnimatedButton extends StatelessWidget {
   }
 }
 
-class DrawerAnimationController extends GetxController with SingleGetTickerProviderMixin {
+class DrawerAnimationController extends GetxController with GetSingleTickerProviderStateMixin {
   late AnimationController controller;
   late Animation<double> rotation;
   late Animation<double> opacity;

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dhm_system/auth_pages/login_page.dart';
-import 'package:dhm_system/auth_pages/signup_page.dart';
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/AuthDB.dart';
 import 'package:dhm_system/main.dart';
