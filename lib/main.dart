@@ -556,58 +556,6 @@ class _MyHomePageState extends State<MyHomePage> {
               },
             ),
             Divider(),
-            // Obx(
-            //   () => authController.isLoggedIn.value
-            //       ? SizedBox.shrink()
-            //       : Row(
-            //           mainAxisAlignment: MainAxisAlignment.center,
-            //           children: [
-            //             Expanded(
-            //               child: InkWell(
-            //                 onTap: () => {navigateTo(context, LoginPage())},
-            //                 child: Padding(
-            //                   padding: const EdgeInsets.all(8.0),
-            //                   child: Text(
-            //                     "Login",
-            //                     textAlign: TextAlign.center,
-            //                     style: TextStyle(
-            //                       fontSize: 17,
-            //                       fontWeight: FontWeight.w600,
-            //                     ),
-            //                   ),
-            //                 ),
-            //               ),
-            //             ),
-            //             Expanded(
-            //               child: InkWell(
-            //                 onTap: () => {navigateTo(context, SignupPage())},
-            //                 child: Padding(
-            //                   padding: const EdgeInsets.all(8.0),
-            //                   child: Text(
-            //                     "Sign up",
-            //                     textAlign: TextAlign.center,
-            //                     style: TextStyle(
-            //                       fontSize: 17,
-            //                       fontWeight: FontWeight.w600,
-            //                     ),
-            //                   ),
-            //                 ),
-            //               ),
-            //             ),
-            //           ],
-            //         ),
-            // ),
-            // Obx(
-            //   () => authController.isLoggedIn.value
-            //       ? ListTile(
-            //           leading: Icon(Icons.logout),
-            //           // tileColor: Colors.red,
-            //           title: Text("Logout"),
-            //           onTap: () => {_showLogoutConfirmationDialog()},
-            //         )
-            //       : SizedBox.shrink(),
-            // ),
-            // Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16.0),
               child: Align(

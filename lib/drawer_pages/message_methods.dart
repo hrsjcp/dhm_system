@@ -25,6 +25,13 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   String whatsappNumber = "";
   String whatsappMessage = "";
 
+  String smsInvalidMessage = "";
+  String smsNumber = "";
+  String smsMessage = "";
+
+  String locationMessage = "";
+  bool isLocationGranted = false;
+
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
@@ -62,7 +69,22 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   }
 
   void SendSMS() async {
-    sendAutomaticSMS('Manual');
+    if (smsNumber.length != 10) {
+      setState(() {
+        smsInvalidMessage = "Contact number must be 10 digits only";
+      });
+      return;
+    }
+    if (smsMessage.length < 5) {
+      setState(() {
+        smsInvalidMessage = "Message must be at least 5 characters";
+      });
+      return;
+    }
+    setState(() {
+      smsInvalidMessage = "";
+    });
+    sendSms(smsNumber.trim(), smsMessage.trim());
   }
 
   void SendEmail() async {
@@ -70,8 +92,19 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   }
 
   void SendLocation() async {
-    Position position = await GetCurrentLocation();
-    print("Latitude: ${position.latitude}, Longitude: ${position.longitude}");
+    try {
+      Position position = await GetCurrentLocation();
+      setState(() {
+        isLocationGranted = true;
+        locationMessage =
+            "Latitude: ${position.latitude.toStringAsFixed(6)}\nLongitude: ${position.longitude.toStringAsFixed(6)}";
+      });
+    } catch (e) {
+      setState(() {
+        isLocationGranted = false;
+        locationMessage = "Location permission must be granted to use this feature.";
+      });
+    }
   }
 
   void SendWhatsApp() async {
@@ -106,6 +139,14 @@ class _MessageMethodPageState extends State<MessageMethodPage>
     }
   }
 
+  bool _isWhatsAppInputValid() {
+    return whatsappNumber.length == 10 && whatsappMessage.length >= 5;
+  }
+
+  bool _isSMSInputValid() {
+    return smsNumber.length == 10 && smsMessage.length >= 5;
+  }
+
   Widget _buildMessageCard({
     required String title,
     required String subtitle,
@@ -113,7 +154,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
     required Color iconColor,
     required bool isEnabled,
     required ValueChanged<bool> onToggle,
-    required VoidCallback onAction,
+    required VoidCallback? onAction,
     required String actionLabel,
     Widget? expandedContent,
   }) {
@@ -223,6 +264,56 @@ class _MessageMethodPageState extends State<MessageMethodPage>
     );
   }
 
+  Widget _buildLocationContent() {
+    if (locationMessage.isEmpty) {
+      return _buildLocationWarning();
+    }
+
+    if (isLocationGranted) {
+      return Container(
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.green.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.green.shade200),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle_outline,
+                color: Colors.green.shade700, size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Current Location",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.green.shade800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    locationMessage,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.green.shade700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      return _buildLocationWarning();
+    }
+  }
+
   Widget _buildLocationWarning() {
     return Container(
       margin: const EdgeInsets.only(top: 8),
@@ -246,6 +337,101 @@ class _MessageMethodPageState extends State<MessageMethodPage>
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSMSForm() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.blue.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.blue.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.settings, color: Colors.blue.shade700, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                "SMS Configuration",
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.blue.shade800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            decoration: InputDecoration(
+              labelText: "Contact Number",
+              hintText: "Enter 10-digit number",
+              prefixIcon: const Icon(Icons.phone),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+            ),
+            keyboardType: TextInputType.phone,
+            onChanged: (value) => setState(() => smsNumber = value),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            decoration: InputDecoration(
+              labelText: "Message",
+              hintText: "Enter your message",
+              prefixIcon: const Icon(Icons.message),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+            ),
+            maxLines: 3,
+            onChanged: (value) => setState(() => smsMessage = value),
+          ),
+          if (smsInvalidMessage.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline,
+                      color: Colors.red.shade700, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      smsInvalidMessage,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.red.shade700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -293,7 +479,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
               ),
             ),
             keyboardType: TextInputType.phone,
-            onChanged: (value) => whatsappNumber = value,
+            onChanged: (value) => setState(() => whatsappNumber = value),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -312,7 +498,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
               ),
             ),
             maxLines: 3,
-            onChanged: (value) => whatsappMessage = value,
+            onChanged: (value) => setState(() => whatsappMessage = value),
           ),
           if (whatsappInvalidMessage.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -397,8 +583,9 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                   iconColor: Colors.blue,
                   isEnabled: lightSMS,
                   onToggle: (value) => setState(() => lightSMS = value),
-                  onAction: SendSMS,
+                  onAction: _isSMSInputValid() ? SendSMS : null,
                   actionLabel: "Send SMS",
+                  expandedContent: _buildSMSForm(),
                 ),
                 _buildMessageCard(
                   title: "Email",
@@ -419,7 +606,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                   onToggle: (value) => setState(() => lightLocation = value),
                   onAction: SendLocation,
                   actionLabel: "Get Location",
-                  expandedContent: _buildLocationWarning(),
+                  expandedContent: _buildLocationContent(),
                 ),
                 _buildMessageCard(
                   title: "WhatsApp",
@@ -428,7 +615,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                   iconColor: Colors.green,
                   isEnabled: lightWhatsApp,
                   onToggle: (value) => setState(() => lightWhatsApp = value),
-                  onAction: SendWhatsApp,
+                  onAction: _isWhatsAppInputValid() ? SendWhatsApp : null,
                   actionLabel: "Send WhatsApp",
                   expandedContent: _buildWhatsAppForm(),
                 ),

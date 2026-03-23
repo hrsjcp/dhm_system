@@ -11,19 +11,15 @@ import 'package:sms_sender/sms_sender.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 
 void sendSms(String number, String message) async {
-  final Uri smsUri = Uri(
-    scheme: 'sms',
-    path: number,
-    queryParameters: <String, String>{
-      'body': message,
-    },
-  );
+  // Get available SIM cards
+  List<Map<String, dynamic>> simCards = await SmsSender.getSimCards();
 
-  if (await canLaunchUrl(smsUri)) {
-    await launchUrl(smsUri);
-  } else {
-    print("Error launching SMS");
-  }
+  await SmsSender.sendSms(
+    phoneNumber: number,
+    message: message,
+    simSlot: simCards[0]['simSlot'],
+  );
+  addActivityIntoDatabase("SMS Sent - Manual", "SMS sent to ******${number.substring(6)}");
 }
 
 void sendAutomaticSMS(String messageType) async {
