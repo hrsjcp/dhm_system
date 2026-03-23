@@ -4,6 +4,7 @@ import 'package:dhm_system/services/sms_functions.dart';
 import '../database/ConfigureDB.dart';
 import 'package:dhm_system/services/location_functions.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:dhm_system/services/email_functions.dart';
 
 class MessageMethodPage extends StatefulWidget {
   const MessageMethodPage({super.key});
@@ -31,6 +32,11 @@ class _MessageMethodPageState extends State<MessageMethodPage>
 
   String locationMessage = "";
   bool isLocationGranted = false;
+
+  String emailInvalidMessage = "";
+  String emailAddress = "";
+  String emailSubject = "";
+  String emailContent = "";
 
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -88,7 +94,44 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   }
 
   void SendEmail() async {
-    print("Email Clicked");
+    if (!emailAddress.contains('@') || !emailAddress.contains('.')) {
+      setState(() {
+        emailInvalidMessage = "Please enter a valid email address";
+      });
+      return;
+    }
+    if (emailSubject.length < 3) {
+      setState(() {
+        emailInvalidMessage = "Subject must be at least 3 characters";
+      });
+      return;
+    }
+    if (emailContent.length < 5) {
+      setState(() {
+        emailInvalidMessage = "Content must be at least 5 characters";
+      });
+      return;
+    }
+    setState(() {
+      emailInvalidMessage = "";
+    });
+    try {
+      await sendEmail(
+        recipientEmail: emailAddress.trim(),
+        subject: emailSubject.trim(),
+        body: emailContent.trim(),
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Email sent successfully!"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      setState(() {
+        emailInvalidMessage = "Failed to send email: ${e.toString()}";
+      });
+    }
   }
 
   void SendLocation() async {
@@ -145,6 +188,13 @@ class _MessageMethodPageState extends State<MessageMethodPage>
 
   bool _isSMSInputValid() {
     return smsNumber.length == 10 && smsMessage.length >= 5;
+  }
+
+  bool _isEmailInputValid() {
+    return emailAddress.contains('@') &&
+        emailAddress.contains('.') &&
+        emailSubject.length >= 3 &&
+        emailContent.length >= 5;
   }
 
   Widget _buildMessageCard({
@@ -532,6 +582,119 @@ class _MessageMethodPageState extends State<MessageMethodPage>
     );
   }
 
+  Widget _buildEmailForm() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.red.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.red.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.settings, color: Colors.red.shade700, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                "Email Configuration",
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.red.shade800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            decoration: InputDecoration(
+              labelText: "Recipient Email",
+              hintText: "Enter email address",
+              prefixIcon: const Icon(Icons.email),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+            ),
+            keyboardType: TextInputType.emailAddress,
+            onChanged: (value) => setState(() => emailAddress = value),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            decoration: InputDecoration(
+              labelText: "Subject",
+              hintText: "Enter email subject",
+              prefixIcon: const Icon(Icons.subject),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+            ),
+            onChanged: (value) => setState(() => emailSubject = value),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            decoration: InputDecoration(
+              labelText: "Content",
+              hintText: "Enter email content",
+              prefixIcon: const Icon(Icons.message),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+            ),
+            maxLines: 4,
+            onChanged: (value) => setState(() => emailContent = value),
+          ),
+          if (emailInvalidMessage.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.red.shade100,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.red.shade300),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline,
+                      color: Colors.red.shade700, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      emailInvalidMessage,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.red.shade700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -594,8 +757,9 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                   iconColor: Colors.red,
                   isEnabled: lightEmail,
                   onToggle: (value) => setState(() => lightEmail = value),
-                  onAction: SendEmail,
+                  onAction: _isEmailInputValid() ? SendEmail : null,
                   actionLabel: "Send Email",
+                  expandedContent: _buildEmailForm(),
                 ),
                 _buildMessageCard(
                   title: "Location",
