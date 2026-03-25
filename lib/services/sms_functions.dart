@@ -1,14 +1,8 @@
-import 'package:dhm_system/database/ActivityDB.dart';
 import 'package:dhm_system/database/ConfigureDB.dart';
-import 'package:dhm_system/drawer_pages/configure_page.dart';
 import 'package:dhm_system/services/activity_functions.dart';
 import 'package:dhm_system/services/location_functions.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:intl/intl.dart';
-import 'package:path/path.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:sms_sender/sms_sender.dart';
-import 'package:dhm_system/services/CustomFlushBar.dart';
 
 void sendSms(String number, String message) async {
   // Get available SIM cards
@@ -24,12 +18,10 @@ void sendSms(String number, String message) async {
 
 void sendAutomaticSMS(String messageType) async {
   final ConfigureDBHandler configureDBHandler = ConfigureDBHandler();
-  final ActivityDBHandler activityDBHandler = ActivityDBHandler();
   // Only applicable for Android (used to select SIM card if the device has dual SIM)
   List<Map<String, dynamic>> simCards = await SmsSender.getSimCards();
   List<Map<String, dynamic>> configurationData = await configureDBHandler.getAllData();
   if (configurationData.isEmpty || configurationData == []) {
-    final context = ConfigurePage().createState().context;
     print("Contact details are not configured");
   } else {
     Position position = await GetCurrentLocation();
