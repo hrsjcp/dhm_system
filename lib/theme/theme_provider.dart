@@ -47,6 +47,7 @@ class ThemeProvider with ChangeNotifier {
           onSurface: Colors.white,
           error: Color(0xFFCF6679),
           onError: Colors.black,
+          inversePrimary: Color(0xFF1E1E1E),
         ),
         textTheme: AppTheme.textTheme.apply(
           bodyColor: Colors.white,

@@ -150,8 +150,8 @@ class _ConfigurePageState extends State<ConfigurePage> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         elevation: 0,
-        backgroundColor: Theme.of(context).primaryColor,
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -216,7 +216,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                                     decoration: BoxDecoration(
                                       color: Theme.of(context)
                                           .primaryColor
-                                          .withOpacity(0.1),
+                                          .withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Icon(
@@ -316,7 +316,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                                       leading: CircleAvatar(
                                         backgroundColor: Theme.of(context)
                                             .primaryColor
-                                            .withOpacity(0.1),
+                                            .withValues(alpha: 0.1),
                                         child: Text(
                                           (item['recipientName'] ?? '')[0]
                                               .toUpperCase(),
@@ -430,6 +430,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                           icon: Icons.person_outline,
                           enabled: isFieldEnabled,
                           onChanged: (value) => recipientName = value,
+                          textColor: Theme.of(context).appBarTheme.foregroundColor,
                         ),
                         const SizedBox(height: 16),
 
@@ -441,6 +442,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                           keyboardType: TextInputType.number,
                           enabled: isFieldEnabled,
                           maxLength: 10,
+                          textColor: Theme.of(context).appBarTheme.foregroundColor,
                           onChanged: (value) {
                             setState(() {
                               recipientNumber = value;
@@ -458,6 +460,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                           keyboardType: TextInputType.number,
                           enabled: isFieldEnabled,
                           suffix: "hours",
+                          textColor: Theme.of(context).appBarTheme.foregroundColor,
                           onChanged: (value) => dhMessageInterval = value,
                         ),
                         const SizedBox(height: 16),
@@ -470,6 +473,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
                           keyboardType: TextInputType.number,
                           enabled: isFieldEnabled,
                           suffix: "minutes",
+                          textColor: Theme.of(context).appBarTheme.foregroundColor,
                           onChanged: (value) => reReminderInterval = value,
                         ),
                         const SizedBox(height: 24),
@@ -539,6 +543,7 @@ class _ConfigurePageState extends State<ConfigurePage> {
     required String hint,
     required IconData icon,
     required bool enabled,
+    Color? textColor,
     TextInputType keyboardType = TextInputType.text,
     String? suffix,
     required Function(String) onChanged,
@@ -549,10 +554,10 @@ class _ConfigurePageState extends State<ConfigurePage> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Colors.black87,
+            color: textColor,
           ),
         ),
         const SizedBox(height: 8),

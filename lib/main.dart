@@ -8,14 +8,12 @@ import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/services/activity_functions.dart';
 import 'package:dhm_system/widgets/chat_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'drawer_pages/activity_page.dart';
 import 'drawer_pages/configure_page.dart';
 import 'drawer_pages/profile_page.dart';
 import 'auth_pages/signup_page.dart';
 import 'package:get/get.dart';
-import 'theme/app_theme.dart';
 import 'theme/animated_splash_screen.dart';
 import 'theme/theme_provider.dart';
 
@@ -61,14 +59,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   final AuthController authController = Get.find<AuthController>();
   final ActivityDBHandler activityDBHandler = ActivityDBHandler();
-  int _counter = 0;
   int _selectedIndex = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
 
   void navigateTo(BuildContext context, Widget page) {
     Navigator.pop(context);
@@ -121,10 +112,6 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  static const TextStyle optionStyle = TextStyle(
-    fontSize: 30,
-    fontWeight: FontWeight.bold,
-  );
   static const List<Widget> _widgetOptions = <Widget>[
     Column(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -247,7 +234,7 @@ class _MyHomePageState extends State<MyHomePage> {
     
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         title: Text(widget.title),
       ),
       body: SingleChildScrollView(

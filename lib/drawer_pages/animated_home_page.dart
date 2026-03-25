@@ -15,7 +15,6 @@ class _AnimatedHomePageState extends State<AnimatedHomePage> with TickerProvider
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   late Animation<double> _opacityAnimation;
-  late Animation<double> _slideAnimation;
   
   final AuthController authController = Get.find<AuthController>();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -35,10 +34,6 @@ class _AnimatedHomePageState extends State<AnimatedHomePage> with TickerProvider
 
     _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: const Interval(0.2, 1.0, curve: Curves.easeInOut)),
-    );
-
-    _slideAnimation = Tween<double>(begin: 50, end: 0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.4, 1.0, curve: Curves.easeInOut)),
     );
 
     _controller.forward();
@@ -71,7 +66,7 @@ class _AnimatedHomePageState extends State<AnimatedHomePage> with TickerProvider
             ),
           ),
         ),
-        backgroundColor: AppTheme.primaryColor,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
         leading: AnimatedBuilder(
           animation: _scaleAnimation,

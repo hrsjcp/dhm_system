@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'app_theme.dart';
 
 class AnimatedButton extends StatefulWidget {
@@ -166,7 +165,6 @@ class _AnimatedTextFieldState extends State<AnimatedTextField> with SingleTicker
   late Animation<Color?> _colorAnimation;
   
   bool _hasFocus = false;
-  bool _hasError = false;
   bool _obscureText = false;
 
   @override
@@ -196,18 +194,6 @@ class _AnimatedTextFieldState extends State<AnimatedTextField> with SingleTicker
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  void _onFocusChange(bool hasFocus) {
-    setState(() {
-      _hasFocus = hasFocus;
-    });
-    
-    if (hasFocus) {
-      _controller.forward();
-    } else {
-      _controller.reverse();
-    }
   }
 
   void _toggleObscureText() {

@@ -39,7 +39,6 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   String emailContent = "";
 
   late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
 
   void loadInitialData() async {
     List<Map<String, dynamic>> configureData =
@@ -62,9 +61,6 @@ class _MessageMethodPageState extends State<MessageMethodPage>
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
   }
 
