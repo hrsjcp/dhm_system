@@ -20,6 +20,7 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
   final _screenStateStream = Screen();
   StreamSubscription<ScreenStateEvent>? _subscription;
   Timer? _inactivityTimer;
+  Timer? _reReminderTimer;
   bool _isProcessStarted = false;
   final AuthController _authController = Get.find<AuthController>();
   final ConfigureDBHandler _configureDBHandler = ConfigureDBHandler();
@@ -89,6 +90,7 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
 
   void _startInactivityTimer() async {
     _inactivityTimer?.cancel();
+    _reReminderTimer?.cancel();
     
     // Get configured time interval from database
     List<Map<String, dynamic>> configurationData = await _configureDBHandler.getAllData();
@@ -111,6 +113,7 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
     _inactivityTimer = Timer(Duration(seconds: timerSeconds), () {
       print("No activity for $timerSeconds seconds, sending SMS...");
       _sendSms();
+      _startReReminderTimer();
     });
   }
 
@@ -119,6 +122,38 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
       print("User active again. Timer cancelled.");
       _inactivityTimer?.cancel();
     }
+    if (_reReminderTimer != null && _reReminderTimer!.isActive) {
+      print("Re-reminder timer cancelled.");
+      _reReminderTimer?.cancel();
+    }
+  }
+
+  void _startReReminderTimer() async {
+    _reReminderTimer?.cancel();
+    
+    // Get configured re-reminder time interval from database
+    List<Map<String, dynamic>> configurationData = await _configureDBHandler.getAllData();
+    
+    int reReminderSeconds = 10; // Default fallback
+    
+    if (configurationData.isNotEmpty) {
+      // Find the minimum messageRetime among all configured contacts
+      int minReTime = configurationData
+          .map((contact) => int.tryParse(contact['messageRetime']?.toString() ?? '1') ?? 1)
+          .reduce((a, b) => a < b ? a : b);
+      
+      // Convert hours to seconds
+      reReminderSeconds = minReTime;
+      print("Using configured re-reminder interval: $minReTime hours ($reReminderSeconds seconds)");
+    } else {
+      print("No contacts configured, using default 10 seconds for re-reminder");
+    }
+    
+    _reReminderTimer = Timer(Duration(seconds: reReminderSeconds), () {
+      print("Re-reminder: Sending SMS after $reReminderSeconds seconds...");
+      _sendSms();
+      _startReReminderTimer(); // Continue the cycle
+    });
   }
 
   void _sendSms() async {
@@ -129,6 +164,7 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
   void dispose() {
     _subscription?.cancel();
     _inactivityTimer?.cancel();
+    _reReminderTimer?.cancel();
     super.dispose();
   }
 
