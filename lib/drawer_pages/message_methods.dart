@@ -5,6 +5,7 @@ import '../database/ConfigureDB.dart';
 import 'package:dhm_system/services/location_functions.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:dhm_system/services/email_functions.dart';
+import '../theme/app_theme.dart';
 
 class MessageMethodPage extends StatefulWidget {
   const MessageMethodPage({super.key});
@@ -204,12 +205,15 @@ class _MessageMethodPageState extends State<MessageMethodPage>
     required String actionLabel,
     Widget? expandedContent,
   }) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    
     return Card(
       elevation: isEnabled ? 4 : 1,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: isEnabled ? iconColor.withOpacity(0.5) : Colors.grey.shade300,
+          color: isEnabled ? iconColor.withOpacity(0.5) : colorScheme.outline,
           width: 1.5,
         ),
       ),
@@ -219,7 +223,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: isEnabled ? iconColor.withOpacity(0.05) : Colors.white,
+          color: isEnabled ? iconColor.withOpacity(0.05) : colorScheme.surface,
         ),
         child: Column(
           children: [
@@ -232,12 +236,12 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                     decoration: BoxDecoration(
                       color: isEnabled
                           ? iconColor.withOpacity(0.15)
-                          : Colors.grey.shade100,
+                          : colorScheme.surfaceVariant,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       icon,
-                      color: isEnabled ? iconColor : Colors.grey,
+                      color: isEnabled ? iconColor : colorScheme.onSurfaceVariant,
                       size: 28,
                     ),
                   ),
@@ -251,7 +255,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
-                            color: isEnabled ? Colors.black87 : Colors.grey,
+                            color: isEnabled ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -259,7 +263,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                           subtitle,
                           style: TextStyle(
                             fontSize: 13,
-                            color: isEnabled ? Colors.black54 : Colors.grey,
+                            color: isEnabled ? colorScheme.onSurface.withOpacity(0.7) : colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -274,7 +278,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
               ),
             ),
             if (isEnabled) ...[
-              const Divider(height: 1),
+              Divider(height: 1, color: colorScheme.outline),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -311,6 +315,9 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   }
 
   Widget _buildLocationContent() {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    
     if (locationMessage.isEmpty) {
       return _buildLocationWarning();
     }
@@ -320,14 +327,14 @@ class _MessageMethodPageState extends State<MessageMethodPage>
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.green.shade50,
+          color: colorScheme.primary.withOpacity(0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.green.shade200),
+          border: Border.all(color: colorScheme.primary.withOpacity(0.3)),
         ),
         child: Row(
           children: [
             Icon(Icons.check_circle_outline,
-                color: Colors.green.shade700, size: 20),
+                color: colorScheme.primary, size: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -338,7 +345,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.green.shade800,
+                      color: colorScheme.primary,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -346,7 +353,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                     locationMessage,
                     style: TextStyle(
                       fontSize: 13,
-                      color: Colors.green.shade700,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -361,17 +368,20 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   }
 
   Widget _buildLocationWarning() {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.orange.shade50,
+        color: colorScheme.secondary.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.orange.shade200),
+        border: Border.all(color: colorScheme.secondary.withOpacity(0.3)),
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, color: Colors.orange.shade700, size: 20),
+          Icon(Icons.info_outline, color: colorScheme.secondary, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -379,7 +389,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: Colors.orange.shade800,
+                color: colorScheme.secondary,
               ),
             ),
           ),
@@ -389,26 +399,29 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   }
 
   Widget _buildSMSForm() {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.blue.shade50,
+        color: AppTheme.primaryColor.withOpacity(0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue.shade200),
+        border: Border.all(color: AppTheme.primaryColor.withOpacity(0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.settings, color: Colors.blue.shade700, size: 20),
+              Icon(Icons.settings, color: AppTheme.primaryColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 "SMS Configuration",
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: Colors.blue.shade800,
+                  color: AppTheme.primaryColor,
                 ),
               ),
             ],
@@ -423,7 +436,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -442,7 +455,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -456,21 +469,21 @@ class _MessageMethodPageState extends State<MessageMethodPage>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: colorScheme.error.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.red.shade200),
+                border: Border.all(color: colorScheme.error.withOpacity(0.3)),
               ),
               child: Row(
                 children: [
                   Icon(Icons.error_outline,
-                      color: Colors.red.shade700, size: 18),
+                      color: colorScheme.error, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       smsInvalidMessage,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.red.shade700,
+                        color: colorScheme.error,
                       ),
                     ),
                   ),
@@ -484,26 +497,29 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   }
 
   Widget _buildWhatsAppForm() {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.green.shade50,
+        color: AppTheme.secondaryColor.withOpacity(0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.green.shade200),
+        border: Border.all(color: AppTheme.secondaryColor.withOpacity(0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.settings, color: Colors.green.shade700, size: 20),
+              Icon(Icons.settings, color: AppTheme.secondaryColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 "WhatsApp Configuration",
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: Colors.green.shade800,
+                  color: AppTheme.secondaryColor,
                 ),
               ),
             ],
@@ -518,7 +534,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -537,7 +553,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -551,21 +567,21 @@ class _MessageMethodPageState extends State<MessageMethodPage>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: colorScheme.error.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.red.shade200),
+                border: Border.all(color: colorScheme.error.withOpacity(0.3)),
               ),
               child: Row(
                 children: [
                   Icon(Icons.error_outline,
-                      color: Colors.red.shade700, size: 18),
+                      color: colorScheme.error, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       whatsappInvalidMessage,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.red.shade700,
+                        color: colorScheme.error,
                       ),
                     ),
                   ),
@@ -579,26 +595,29 @@ class _MessageMethodPageState extends State<MessageMethodPage>
   }
 
   Widget _buildEmailForm() {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.red.shade50,
+        color: AppTheme.errorColor.withOpacity(0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.shade200),
+        border: Border.all(color: AppTheme.errorColor.withOpacity(0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.settings, color: Colors.red.shade700, size: 20),
+              Icon(Icons.settings, color: AppTheme.errorColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 "Email Configuration",
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: Colors.red.shade800,
+                  color: AppTheme.errorColor,
                 ),
               ),
             ],
@@ -613,7 +632,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -632,7 +651,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -650,7 +669,7 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -664,21 +683,21 @@ class _MessageMethodPageState extends State<MessageMethodPage>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.red.shade100,
+                color: colorScheme.error.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.red.shade300),
+                border: Border.all(color: colorScheme.error.withOpacity(0.3)),
               ),
               child: Row(
                 children: [
                   Icon(Icons.error_outline,
-                      color: Colors.red.shade700, size: 18),
+                      color: colorScheme.error, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       emailInvalidMessage,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.red.shade700,
+                        color: colorScheme.error,
                       ),
                     ),
                   ),
@@ -693,16 +712,20 @@ class _MessageMethodPageState extends State<MessageMethodPage>
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final TextTheme textTheme = theme.textTheme;
+    
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           "Message Methods",
-          style: TextStyle(fontWeight: FontWeight.w600),
+          style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
-        centerTitle: true,
+        // centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
       ),
       body: Container(
         decoration: BoxDecoration(
@@ -710,8 +733,8 @@ class _MessageMethodPageState extends State<MessageMethodPage>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Colors.grey.shade50,
-              Colors.white,
+              colorScheme.surface,
+              colorScheme.background,
             ],
           ),
         ),
@@ -727,9 +750,8 @@ class _MessageMethodPageState extends State<MessageMethodPage>
                       const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                   child: Text(
                     "Choose your preferred messaging method",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade600,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurface.withOpacity(0.6),
                       fontWeight: FontWeight.w500,
                     ),
                   ),

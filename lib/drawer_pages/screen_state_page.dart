@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dhm_system/controllers/AuthController.dart';
 import 'package:dhm_system/database/ConfigureDB.dart';
+import 'package:dhm_system/services/background_tracking_service.dart';
 import 'package:dhm_system/services/sms_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -22,12 +23,22 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
   Timer? _inactivityTimer;
   Timer? _reReminderTimer;
   bool _isProcessStarted = false;
+  bool _isBackgroundMode = false;
   final AuthController _authController = Get.find<AuthController>();
   final ConfigureDBHandler _configureDBHandler = ConfigureDBHandler();
 
   @override
   void initState() {
     super.initState();
+    _checkServiceStatus();
+  }
+
+  Future<void> _checkServiceStatus() async {
+    final isRunning = await isBackgroundTrackingRunning();
+    setState(() {
+      _isProcessStarted = isRunning;
+      _isBackgroundMode = isRunning;
+    });
   }
 
   void _startListening() {
@@ -59,33 +70,95 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
     });
   }
 
-  void _toggleProcess() {
-    if (_isProcessStarted) {
-      _stopListening();
-      setState(() {
-        _isProcessStarted = false;
-      });
-    } else {
-      if (_authController.isLoggedIn.value) {
-        _startListening();
-        setState(() {
-          _isProcessStarted = true;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Screen tracking started'),
-            backgroundColor: Colors.green,
-          ),
-        );
+  void _toggleProcess() async {
+    try {
+      if (_isProcessStarted) {
+        // Stop the process
+        if (_isBackgroundMode) {
+          // Stop background service
+          await stopBackgroundTracking();
+          if (mounted) {
+            setState(() {
+              _isProcessStarted = false;
+              _isBackgroundMode = false;
+            });
+          }
+        } else {
+          // Stop foreground listening
+          _stopListening();
+          if (mounted) {
+            setState(() {
+              _isProcessStarted = false;
+            });
+          }
+        }
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Screen tracking stopped'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       } else {
+        if (_authController.isLoggedIn.value) {
+          // Start in background mode (works even when app is closed)
+          try {
+            await _startBackgroundTracking();
+            if (mounted) {
+              setState(() {
+                _isProcessStarted = true;
+                _isBackgroundMode = true;
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Screen tracking started in background mode'),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            }
+          } catch (e) {
+            print('Error starting background tracking: $e');
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Failed to start tracking: ${e.toString()}'),
+                  backgroundColor: Colors.red,
+                  duration: Duration(seconds: 4),
+                ),
+              );
+            }
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Please login to start tracking'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print('Error in _toggleProcess: $e');
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Please login to start tracking'),
+            content: Text('An error occurred: ${e.toString()}'),
             backgroundColor: Colors.red,
+            duration: Duration(seconds: 4),
           ),
         );
       }
     }
+  }
+
+  Future<void> _startBackgroundTracking() async {
+    // Initialize the service first
+    await initializeService();
+    // Start the background tracking service
+    await startBackgroundTracking();
   }
 
   void _startInactivityTimer() async {
@@ -202,6 +275,26 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
               ),
             )),
             SizedBox(height: 16),
+            if (_isBackgroundMode)
+              Card(
+                color: Colors.blue.shade50,
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Row(
+                    children: [
+                      Icon(Icons.info, color: Colors.blue),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Running in background mode - tracking continues even when app is closed',
+                          style: TextStyle(color: Colors.blue.shade800, fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (_isBackgroundMode) SizedBox(height: 16),
             Card(
               elevation: 4,
               child: Padding(
@@ -226,6 +319,14 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    if (_isBackgroundMode) ...[
+                      SizedBox(height: 8),
+                      Chip(
+                        label: Text('Background Mode', style: TextStyle(color: Colors.white, fontSize: 12)),
+                        backgroundColor: Colors.blue,
+                        avatar: Icon(Icons.backup, color: Colors.white, size: 16),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -252,6 +353,37 @@ class _ScreenStatePageState extends State<ScreenStatePage> {
                     SizedBox(width: 8),
                     Expanded(
                       child: Text('Latest screen state: ${_latestEvent ?? "No events"}'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 16),
+            Card(
+              color: Colors.amber.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.lightbulb_outline, color: Colors.amber.shade700),
+                        SizedBox(width: 8),
+                        Text(
+                          'How it works',
+                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.amber.shade700),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'When you start the process:\n'
+                      '• Tracking continues even when the app is closed\n'
+                      '• Screen on/off/lock events are monitored in background\n'
+                      '• SMS is sent after configured inactivity time\n'
+                      '• A persistent notification keeps the service running',
+                      style: TextStyle(fontSize: 13, color: Colors.amber.shade900),
                     ),
                   ],
                 ),

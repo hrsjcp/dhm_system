@@ -6,6 +6,7 @@ import 'package:dhm_system/drawer_pages/screen_state_page.dart';
 import 'package:dhm_system/services/AuthService.dart';
 import 'package:dhm_system/services/CustomFlushBar.dart';
 import 'package:dhm_system/services/activity_functions.dart';
+import 'package:dhm_system/services/background_tracking_service.dart';
 import 'package:dhm_system/widgets/chat_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -20,6 +21,10 @@ import 'theme/theme_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Get.put(AuthController(), permanent: true);
+  
+  // Initialize background service for screen tracking
+  await initializeService();
+  
   runApp(const MyApp());
 }
 

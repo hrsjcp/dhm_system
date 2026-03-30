@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 
 final ActivityDBHandler activityDBHandler = ActivityDBHandler();
 
-void addActivityIntoDatabase(String heading, String description) async {
+Future<void> addActivityIntoDatabase(String heading, String description) async {
   
   await activityDBHandler.insertActivity({
     'heading': heading,
