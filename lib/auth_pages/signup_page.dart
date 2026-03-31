@@ -18,6 +18,7 @@ class _SignupPageState extends State<SignupPage> {
   final ActivityDBHandler activityDBHandler = ActivityDBHandler();
 
   final _formKey = GlobalKey<FormState>();
+  bool isPhoneValid = false;
   final Map<String, String?> _formData = {
     'name': null,
     'email': null,
@@ -51,7 +52,16 @@ class _SignupPageState extends State<SignupPage> {
           );
         } else {
           addActivityIntoDatabase("Account Created", "You have created your new account!");
-          showCustomToast(context, "Signup successful. You can now log in.");
+          showCustomToast(context, "Signup successful. Redirecting to login...");
+          // Navigate to Login page after successful signup
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const LoginPage()),
+              );
+            }
+          });
         }
       } catch (e) {
         ScaffoldMessenger.of(
@@ -136,8 +146,23 @@ class _SignupPageState extends State<SignupPage> {
                 decoration: const InputDecoration(
                   labelText: 'Phone (Do not use country code)',
                 ),
-                keyboardType: TextInputType.phone,
+                keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.next,
+                maxLength: 10,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) {
+                    return 'Please enter a phone number';
+                  }
+                  if (v.length != 10) {
+                    return 'Phone number must be exactly 10 digits';
+                  }
+                  return null;
+                },
+                onChanged: (value) {
+                  setState(() {
+                    isPhoneValid = value.length == 10;
+                  });
+                },
                 onSaved: (v) => _formData['phone'] = v?.trim(),
               ),
               const SizedBox(height: 12),
@@ -149,12 +174,13 @@ class _SignupPageState extends State<SignupPage> {
                 onSaved: (v) => _formData['address'] = v?.trim(),
               ),
               const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () async {
-                  await _submitForm();
-                },
-                child: const Text('Sign up'),
-              ),
+              if (isPhoneValid)
+                ElevatedButton(
+                  onPressed: () async {
+                    await _submitForm();
+                  },
+                  child: const Text('Sign up'),
+                ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16.0),
                 child: Align(

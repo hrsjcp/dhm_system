@@ -1,4 +1,4 @@
-package com.example.dhm_system
+package com.hrsjp.dhm_system
 
 import io.flutter.embedding.android.FlutterActivity
 

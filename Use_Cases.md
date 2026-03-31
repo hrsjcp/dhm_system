@@ -652,7 +652,8 @@ The DHM System (DH Message System) is a comprehensive messaging platform designe
 
 | Version | Date | Description |
 |---------|------|-------------|
-| 1.0.0 | - | Initial release |
+| 1.0.0 | 01-01-2026 | Initial release |
+| 2.0.0 | 30-03-2026 | Release 2 |
 
 ---
 
